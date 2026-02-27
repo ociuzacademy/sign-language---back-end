@@ -1,0 +1,63 @@
+SIGN LANGUAGE LEARNING PLATFORM - ENDPOINT DOCUMENTATION
+======================================================
+
+This document contains a comprehensive list of all URLs and their purposes in the Sign Language Learning Backend.
+
+1. CORE & DOCUMENTATION
+-----------------------
+URL                             | Method | Purpose
+--------------------------------|--------|----------------------------------------------------
+/swagger/                       | GET    | Interactive API documentation (Swagger UI).
+/redoc/                         | GET    | Alternative API documentation (ReDoc).
+/swagger.json                   | GET    | Raw JSON schema of all API endpoints.
+/admin/                         | BOTH   | Django Built-in Admin Interface.
+
+
+2. USER & MOBILE API (REST) - Prefix: /userapp/
+-----------------------------------------------
+URL                             | Method | Purpose
+--------------------------------|--------|----------------------------------------------------
+user_registeration/             | POST   | Register a new student/user.
+login/                          | POST   | Authenticate user and get user details.
+view_profile/<int:user_id>/     | GET    | Retrieve user profile coordinates.
+profile/update/<int:user_id>/   | PUT    | Update user information (email, phone, address).
+categories/                     | GET    | List all sign language categories with lesson counts.
+lessons/                        | GET    | Retrieve all lessons available in the system.
+categories/<id>/lessons/        | GET    | Get all lessons for a specific category.
+questions/                      | GET    | Get a list of all assessment questions.
+random-questions/<id>/          | GET    | Get randomized questions for a category practice.
+answer-question/                | POST   | Submit an answer for a specific question.
+levels/                         | GET    | List all difficulty levels (Beginner, etc.).
+api/levels/<id>/questions/      | GET    | Get all quiz questions for a specific level.
+api/levels/<id>/answers/        | POST   | Submit level completion results and scores.
+faqs/                           | GET    | List all Frequently Asked Questions.
+validate-sign/                  | POST   | Endpoint for AI hand-tracking validation (Future).
+download-model/                 | GET    | Download the latest AI TFLite model file.
+detect-sign/                    | POST   | Recognize signs from a captured image snapshot.
+
+
+3. MANAGEMENT & DASHBOARD - Prefix: / (Admin App)
+-------------------------------------------------
+URL                             | Method | Purpose
+--------------------------------|--------|----------------------------------------------------
+/                               | BOTH   | Administrator Login page.
+admin_index/                    | GET    | Main Dashboard with stats and navigation.
+add_category/                   | BOTH   | Add a new category (Alphabets, Numbers, etc.).
+categories/                     | GET    | Manage/List existing categories.
+categories/<id>/edit/           | BOTH   | Update category name, image, or description.
+categories/<id>/delete/         | POST   | Remove a category from the system.
+lessons/                        | BOTH   | Form to add a new Sign Language Lesson.
+lessons-list/                   | GET    | List and manage all lessons.
+lesson/edit/<id>/               | BOTH   | Modify sign details or landmark data.
+add-question/                   | BOTH   | Create new MCQs for categories or levels.
+manage-levels/                  | BOTH   | Add or edit learning levels (Difficulty).
+surveys/                        | GET    | List all defined category-based quizzes.
+surveys/<id>/                   | GET    | View full details of a specific survey.
+create-quiz/                    | BOTH   | Step 1 of creating a Level-based Quiz.
+select-quiz-questions/          | BOTH   | Step 2: Selecting specific questions for a quiz.
+levels/                         | GET    | Holistic view of curriculum curriculum by level.
+levels/<id>/                    | GET    | Detailed view of all quizzes/questions in a level.
+faqs/                           | GET    | Admin interface to manage FAQs.
+
+======================================================
+Generated on: 2026-02-27

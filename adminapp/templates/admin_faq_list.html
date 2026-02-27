@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+
+{% block title %}FAQ Management | SignAdmin{% endblock %}
+{% block header %}F.A.Q. Center{% endblock %}
+
+{% block content %}
+<div class="glass-card">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="h4 mb-0">Frequently Asked Questions</h2>
+        <a href="{% url 'add_faq' %}" class="btn btn-premium">
+            <i class="fas fa-plus me-2"></i> New Entry
+        </a>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle border-0" style="color: white;">
+            <thead style="background: rgba(255,255,255,0.02);">
+                <tr>
+                    <th class="border-0 py-3" style="width: 30%">Question</th>
+                    <th class="border-0 py-3">Answer</th>
+                    <th class="border-0 py-3 text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for faq in faqs %}
+                <tr>
+                    <td class="border-0 fw-600">{{ faq.question }}</td>
+                    <td class="border-0 text-dim small">{{ faq.answer|truncatechars:100 }}</td>
+                    <td class="border-0 text-end">
+                        <div class="d-flex justify-content-end gap-2">
+                            <a href="{% url 'edit_faq' faq.id %}" class="btn btn-sm btn-outline-light border-0" style="background: rgba(255,255,255,0.05);">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            <a href="{% url 'delete_faq' faq.id %}" class="btn btn-sm btn-outline-danger border-0" 
+                               style="background: rgba(244,63,94,0.05);"
+                               onclick="return confirm('Delete this FAQ?')">
+                                <i class="fas fa-trash"></i>
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="3" class="text-center py-5 border-0 text-dim">
+                        No FAQs found. Help users by adding common questions.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

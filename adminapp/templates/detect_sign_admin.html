@@ -1,0 +1,187 @@
+{% extends 'base.html' %}
+
+{% block title %}AI Sign Recognition | SignAdmin{% endblock %}
+{% block header %}AI Sign Recognition Tool{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8">
+        <!-- Live Preview / Snapshot Container -->
+        <div class="glass-card p-0 overflow-hidden mb-4">
+            <div class="p-3 border-bottom border-light d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="fas fa-camera me-2 text-primary"></i> Live Snapshot</h5>
+                <div class="d-flex gap-2">
+                    <button id="startWebcam" class="btn btn-sm btn-outline-primary">Start Camera</button>
+                    <button id="takeSnapshot" class="btn btn-sm btn-premium" disabled>Recognize Sign</button>
+                </div>
+            </div>
+            <div class="position-relative" style="min-height: 480px; background: #000;">
+                <video id="webcam" class="w-100" style="height: 480px; object-fit: cover;" autoplay playsinline></video>
+                <canvas id="snapshotCanvas" class="d-none"></canvas>
+                
+                <!-- Loading Overlay -->
+                <div id="loadingOverlay" class="position-absolute top-0 start-0 w-100 h-100 d-none flex-column align-items-center justify-content-center" style="background: rgba(0,0,0,0.6); z-index: 10;">
+                    <div class="spinner-border text-primary mb-3" role="status"></div>
+                    <p class="text-white mb-0">Analyzing Hand Landmarks...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Upload Option -->
+        <div class="glass-card p-4">
+            <h5 class="mb-3"><i class="fas fa-file-upload me-2 text-info"></i> Or Upload Image</h5>
+            <form id="uploadForm" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="input-group">
+                    <input type="file" name="image" id="imageInput" class="form-control" accept="image/*">
+                    <button type="submit" class="btn btn-outline-light">Detect from File</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <!-- Results Column -->
+        <div class="glass-card p-4 h-100">
+            <h5 class="mb-4 border-bottom pb-3"><i class="fas fa-poll me-2 text-success"></i> Detection Results</h5>
+            
+            <div id="resultPlaceholder" class="text-center py-5">
+                <i class="fas fa-hand-holding-magic fa-4x text-dim mb-3"></i>
+                <p class="text-dim">Take a snapshot or upload an image to start recognition.</p>
+            </div>
+
+            <div id="resultContent" class="d-none">
+                <div class="text-center mb-4">
+                    <div class="display-1 text-primary fw-bold mb-0" id="detectedSign">A</div>
+                    <div class="h5 text-dim" id="detectedCategory">Alphabets</div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="text-dim small mb-1 d-block">Confidence Score</label>
+                    <div class="progress" style="height: 10px; background: rgba(255,255,255,0.1);">
+                        <div id="confidenceBar" class="progress-bar bg-primary" role="progressbar" style="width: 0%"></div>
+                    </div>
+                    <div class="d-flex justify-content-between mt-1">
+                        <span id="confidenceText" class="small fw-bold">0%</span>
+                        <span class="small text-dim">Match Threshold: 80%</span>
+                    </div>
+                </div>
+
+                <div id="successMessage" class="alert alert-success d-flex align-items-center mb-0">
+                    <i class="fas fa-check-circle me-2"></i>
+                    <span id="msgText">Sign Successfully Recognized!</span>
+                </div>
+            </div>
+
+            <div id="errorMessage" class="d-none alert alert-danger d-flex align-items-center">
+                <i class="fas fa-exclamation-triangle me-2"></i>
+                <span id="errorText">No hand detected.</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+const video = document.getElementById('webcam');
+const canvas = document.getElementById('snapshotCanvas');
+const startBtn = document.getElementById('startWebcam');
+const snapBtn = document.getElementById('takeSnapshot');
+const loading = document.getElementById('loadingOverlay');
+
+const resPlaceholder = document.getElementById('resultPlaceholder');
+const resContent = document.getElementById('resultContent');
+const errMessage = document.getElementById('errorMessage');
+
+// Start Webcam
+startBtn.onclick = async () => {
+    try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+        video.srcObject = stream;
+        snapBtn.disabled = false;
+        startBtn.textContent = 'Camera Active';
+        startBtn.classList.replace('btn-outline-primary', 'btn-success');
+    } catch (err) {
+        alert('Could not access webcam: ' + err.message);
+    }
+};
+
+// Recognition Trigger
+const performRecognition = async (formData) => {
+    loading.classList.replace('d-none', 'd-flex');
+    resPlaceholder.classList.add('d-none');
+    resContent.classList.add('d-none');
+    errMessage.classList.add('d-none');
+
+    try {
+        const response = await fetch('{% url "detect_sign_admin" %}', {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-CSRFToken': '{{ csrf_token }}'
+            }
+        });
+        const data = await response.json();
+        
+        if (data.status === 'success') {
+            document.getElementById('detectedSign').textContent = data.sign_name;
+            document.getElementById('detectedCategory').textContent = data.category;
+            const conf = parseInt(data.confidence);
+            document.getElementById('confidenceBar').style.width = data.confidence;
+            document.getElementById('confidenceText').textContent = data.confidence;
+            document.getElementById('msgText').textContent = data.message;
+            resContent.classList.remove('d-none');
+        } else {
+            document.getElementById('errorText').textContent = data.message;
+            errMessage.classList.remove('d-none');
+        }
+    } catch (err) {
+        document.getElementById('errorText').textContent = 'Error: ' + err.message;
+        errMessage.classList.remove('d-none');
+    } finally {
+        loading.classList.replace('d-flex', 'd-none');
+    }
+};
+
+// Snapshot Button
+snapBtn.onclick = () => {
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    canvas.getContext('2d').drawImage(video, 0, 0);
+    const dataUrl = canvas.toDataURL('image/jpeg');
+    
+    const formData = new FormData();
+    formData.append('image_base64', dataUrl);
+    performRecognition(formData);
+};
+
+// File Upload Form
+document.getElementById('uploadForm').onsubmit = (e) => {
+    e.preventDefault();
+    const formData = new FormData(e.target);
+    performRecognition(formData);
+};
+</script>
+
+<style>
+.display-1 { font-size: 8rem; line-height: 1; }
+.text-dim { color: rgba(255,255,255,0.5); }
+.glass-card { 
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(12px);
+    border-radius: 1.5rem;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+}
+.btn-premium {
+    background: linear-gradient(135deg, #6366f1, #a855f7);
+    color: white;
+    border: none;
+    font-weight: 600;
+}
+.btn-premium:hover {
+    box-shadow: 0 0 20px rgba(99, 102, 241, 0.4);
+    transform: translateY(-1px);
+}
+.btn-premium:disabled { opacity: 0.6; pointer-events: none; }
+</style>
+{% endblock %}

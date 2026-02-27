@@ -1,0 +1,235 @@
+{% extends 'base.html' %}
+
+{% block title %}Add Questions | SignAdmin{% endblock %}
+{% block header %}Curriculum Designer{% endblock %}
+
+{% block back_button %}
+<a href="{% url 'survey_list' %}" class="back-btn">
+    <i class="fas fa-arrow-left"></i>
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <form method="post" enctype="multipart/form-data" id="questionForm">
+            {% csrf_token %}
+            
+            <!-- Survey Metadata -->
+            <div class="glass-card mb-4">
+                <div class="d-flex align-items-center mb-4">
+                    <div class="rounded-circle bg-primary bg-opacity-10 p-3 text-primary me-3">
+                        <i class="fas fa-info-circle fa-lg"></i>
+                    </div>
+                    <h2 class="h4 mb-0">Survey Details</h2>
+                </div>
+
+                <div class="row g-4">
+                    <div class="col-md-4">
+                        <label class="form-label text-dim small text-uppercase fw-bold">Survey Title</label>
+                        <input type="text" name="survey_title" class="form-control" placeholder="e.g. Basic Greetings Quiz" required>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label text-dim small text-uppercase fw-bold">Target Category</label>
+                        <select name="category" id="category" class="form-select" required style="background-color: rgba(255,255,255,0.05) !important;">
+                            <option value="">Select Category</option>
+                            {% for category in categories %}
+                            <option value="{{ category.id }}">{{ category.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label text-dim small text-uppercase fw-bold">Difficulty Level</label>
+                        <select name="level" id="level" class="form-select" required style="background-color: rgba(255,255,255,0.05) !important;">
+                            <option value="">Select Level</option>
+                            {% for level in levels %}
+                            <option value="{{ level.id }}">{{ level.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Questions Container -->
+            <div id="questionsContainer">
+                <div class="question-block glass-card mb-4">
+                    <div class="d-flex justify-content-between align-items-center mb-4 border-bottom border-secondary pb-3">
+                        <h3 class="h5 mb-0 text-white">Question 1</h3>
+                        <button type="button" class="btn btn-sm btn-outline-danger delete-question" style="display: none;">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-7 border-end border-secondary pe-md-4">
+                            <div class="mb-4">
+                                <label class="form-label text-dim small text-uppercase fw-bold">Question Context</label>
+                                <textarea name="text_1" class="form-control" rows="3" placeholder="Identify the sign shown in the image..."></textarea>
+                            </div>
+
+                            <div class="row g-3 mb-4">
+                                <div class="col-12">
+                                    <h4 class="h6 text-dim small text-uppercase fw-bold mb-3 border-bottom border-secondary pb-2">Response Options</h4>
+                                </div>
+                                {% for i in "1234"|make_list %}
+                                <div class="col-md-6">
+                                    <div class="p-3 rounded-4 bg-white bg-opacity-5 border border-secondary mb-2">
+                                        <div class="d-flex justify-content-between align-items-center mb-2">
+                                            <span class="small fw-bold text-dim">Option {{ i }}</span>
+                                        </div>
+                                        <input type="text" name="option_text_1_{{ i }}" class="form-control form-control-sm mb-2" placeholder="Option Text">
+                                        <div class="row g-2">
+                                            <div class="col-6"><input type="file" name="option_image_1_{{ i }}" class="form-control form-control-sm" accept="image/*" title="Image"></div>
+                                            <div class="col-6"><input type="file" name="option_video_1_{{ i }}" class="form-control form-control-sm" accept="video/*" title="Video"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+
+                            <div>
+                                <label class="form-label text-dim small text-uppercase fw-bold">Mark Correct Choice</label>
+                                <select name="correct_answer_1" class="form-select" required style="background-color: rgba(34, 197, 94, 0.05) !important; border-color: rgba(34, 197, 94, 0.2) !important; color: #4ade80 !important;">
+                                    <option value="">Select Key Option</option>
+                                    <option value="1">Option 1 is correct</option>
+                                    <option value="2">Option 2 is correct</option>
+                                    <option value="3">Option 3 is correct</option>
+                                    <option value="4">Option 4 is correct</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="col-md-5 ps-md-4 mt-4 mt-md-0">
+                            <label class="form-label text-dim small text-uppercase fw-bold">Main Question Media</label>
+                            <div class="p-4 rounded-4 border-dashed text-center d-flex flex-column align-items-center justify-content-center" style="border: 2px dashed var(--glass-border); background: rgba(255,255,255,0.02); min-height: 300px;">
+                                <i class="fas fa-photo-video fa-3x text-dim mb-3 opacity-25"></i>
+                                <div class="w-100">
+                                    <label class="text-dim x-small d-block mb-1">Image Reference</label>
+                                    <input type="file" name="image_1" class="form-control shadow-none mb-3" accept="image/*">
+                                    
+                                    <label class="text-dim x-small d-block mb-1">Video Demonstration (MP4)</label>
+                                    <input type="file" name="video_1" class="form-control shadow-none" accept="video/*">
+                                </div>
+                                <p class="text-dim x-small mt-3">Upload visual aids for this question.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Form Actions -->
+            <div class="d-flex gap-3 mt-5">
+                <button type="button" id="addQuestion" class="btn btn-outline-light py-3 px-4 border-secondary flex-grow-1" style="background: rgba(255,255,255,0.05);">
+                    <i class="fas fa-plus-circle me-2"></i> Append Sequential Question
+                </button>
+                <button type="submit" class="btn btn-premium py-3 px-5">
+                    <i class="fas fa-save me-2"></i> Deploy Questionnaire
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function reindexQuestions() {
+        const questions = document.querySelectorAll(".question-block");
+        questions.forEach((question, index) => {
+            const newQNum = index + 1;
+            const heading = question.querySelector("h3");
+            if (heading) heading.textContent = `Question ${newQNum}`;
+
+            const fields = question.querySelectorAll("select, textarea, input");
+            fields.forEach(field => {
+                if (field.name) {
+                    let optionMatch = field.name.match(/^(.*)_([0-9]+)_([0-9]+)$/);
+                    if (optionMatch) {
+                        field.name = `${optionMatch[1]}_${newQNum}_${optionMatch[3]}`;
+                    } else {
+                        let normalMatch = field.name.match(/^(.*)_([0-9]+)$/);
+                        if (normalMatch) {
+                            field.name = `${normalMatch[1]}_${newQNum}`;
+                        }
+                    }
+                }
+            });
+
+            const deleteBtn = question.querySelector(".delete-question");
+            if (newQNum === 1) {
+                deleteBtn.style.display = "none";
+            } else {
+                deleteBtn.style.display = "block";
+            }
+        });
+    }
+
+    document.getElementById("addQuestion").addEventListener("click", function () {
+        const container = document.getElementById("questionsContainer");
+        const nextIdx = container.children.length + 1;
+        const newBlock = document.createElement("div");
+        newBlock.className = "question-block glass-card mb-4";
+        newBlock.innerHTML = `
+            <div class="d-flex justify-content-between align-items-center mb-4 border-bottom border-secondary pb-3">
+                <h3 class="h5 mb-0 text-white">Question ${nextIdx}</h3>
+                <button type="button" class="btn btn-sm btn-outline-danger delete-question">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="row">
+                <div class="col-md-7 border-end border-secondary pe-md-4">
+                    <div class="mb-4">
+                        <label class="form-label text-dim small text-uppercase fw-bold">Question Context</label>
+                        <textarea name="text_${nextIdx}" class="form-control" rows="3" placeholder="Context..."></textarea>
+                    </div>
+                    <div class="row g-3 mb-4">
+                        ${[1,2,3,4].map(i => `
+                            <div class="col-md-6">
+                                <div class="p-3 rounded-4 bg-white bg-opacity-5 border border-secondary mb-2">
+                                    <span class="small fw-bold text-dim mb-2 d-block">Option ${i}</span>
+                                    <input type="text" name="option_text_${nextIdx}_${i}" class="form-control form-control-sm mb-2" placeholder="Text">
+                                    <div class="row g-2">
+                                        <div class="col-6"><input type="file" name="option_image_${nextIdx}_${i}" class="form-control form-control-sm" accept="image/*" title="Image"></div>
+                                        <div class="col-6"><input type="file" name="option_video_${nextIdx}_${i}" class="form-control form-control-sm" accept="video/*" title="Video"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div>
+                        <label class="form-label text-dim small text-uppercase fw-bold">Mark Correct Choice</label>
+                        <select name="correct_answer_${nextIdx}" class="form-select" required style="background-color: rgba(34, 197, 94, 0.05) !important; border-color: rgba(34, 197, 94, 0.2) !important; color: #4ade80 !important;">
+                            <option value="">Select Key Option</option>
+                            <option value="1">Option 1 is correct</option>
+                            <option value="2">Option 2 is correct</option>
+                            <option value="3">Option 3 is correct</option>
+                            <option value="4">Option 4 is correct</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-5 ps-md-4 mt-4 mt-md-0">
+                    <label class="form-label text-dim small text-uppercase fw-bold">Main Question Media</label>
+                    <div class="p-4 rounded-4 border-dashed text-center d-flex flex-column align-items-center justify-content-center" style="border: 2px dashed var(--glass-border); background: rgba(255,255,255,0.02); min-height: 300px;">
+                        <i class="fas fa-photo-video fa-3x text-dim mb-3 opacity-25"></i>
+                        <div class="w-100">
+                             <label class="text-dim x-small d-block mb-1">Image Reference</label>
+                             <input type="file" name="image_${nextIdx}" class="form-control shadow-none mb-3" accept="image/*">
+                             
+                             <label class="text-dim x-small d-block mb-1">Video Demonstration (MP4)</label>
+                             <input type="file" name="video_${nextIdx}" class="form-control shadow-none" accept="video/*">
+                        </div>
+                        <p class="text-dim x-small mt-3">Upload visual aids.</p>
+                    </div>
+                </div>
+            </div>
+        `;
+        container.appendChild(newBlock);
+        window.scrollTo({ top: newBlock.offsetTop - 100, behavior: 'smooth' });
+    });
+
+    document.getElementById("questionsContainer").addEventListener("click", function(e) {
+        if (e.target.closest(".delete-question")) {
+            e.target.closest(".question-block").remove();
+            reindexQuestions();
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+
+{% block title %}Categories | SignAdmin{% endblock %}
+{% block header %}Category Management{% endblock %}
+
+
+{% block content %}
+<div class="glass-card">
+    <div class="d-flex justify-content-between align-items-center mb-5">
+        <div>
+            <h2 class="h4 mb-1">Content Library</h2>
+            <p class="text-dim small mb-0">Organize your sign language modules by category</p>
+        </div>
+        <a href="{% url 'add_category' %}" class="btn btn-premium d-flex align-items-center gap-2">
+            <i class="fas fa-plus-circle"></i>
+            <span>New Category</span>
+        </a>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th class="ps-0" style="width: 80px;">Cover</th>
+                    <th>Identity</th>
+                    <th>Manifesto</th>
+                    <th class="text-end pe-0">Options</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for category in categories %}
+                <tr>
+                    <td class="ps-0">
+                        <div class="rounded-3 overflow-hidden border border-secondary" style="width: 60px; height: 60px; background: rgba(255,255,255,0.03);">
+                            {% if category.image %}
+                                <img src="{{ category.image.url }}" class="w-100 h-100" style="object-fit: cover;">
+                            {% else %}
+                                <div class="w-100 h-100 d-flex align-items-center justify-content-center text-dim opacity-50">
+                                    <i class="fas fa-image"></i>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </td>
+                    <td>
+                        <div class="fw-bold text-white mb-0">{{ category.name }}</div>
+                        <span class="x-small text-dim">UID: #CAT-0{{ category.pk }}</span>
+                    </td>
+                    <td>
+                        <p class="text-dim small mb-0" title="{{ category.description }}">
+                            {{ category.description|default:"No description provided."|truncatechars:80 }}
+                        </p>
+                    </td>
+                    <td class="text-end pe-0">
+                        <div class="dropdown">
+                            <button class="btn btn-sm btn-outline-light border-0 opacity-75 hover-opacity-100" type="button" data-bs-toggle="dropdown">
+                                <i class="fas fa-ellipsis-v"></i>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end border-0 shadow-lg" style="background: #1e293b; border: 1px solid var(--glass-border) !important; border-radius: 12px;">
+                                <li>
+                                    <a class="dropdown-item d-flex align-items-center gap-2 py-2" href="{% url 'category_update' category.pk %}">
+                                        <i class="fas fa-edit text-primary small"></i>
+                                        <span>Modify</span>
+                                    </a>
+                                </li>
+                                <li><hr class="dropdown-divider opacity-10"></li>
+                                <li>
+                                    <a class="dropdown-item d-flex align-items-center gap-2 py-2 text-danger" href="{% url 'category_delete' category.pk %}">
+                                        <i class="fas fa-trash-alt small"></i>
+                                        <span>Remove</span>
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4" class="text-center py-5">
+                        <div class="opacity-25 mb-3">
+                            <i class="fas fa-folder-open fa-3x"></i>
+                        </div>
+                        <h5 class="text-dim">Namespace is Empty</h5>
+                        <p class="text-dim small">Get started by creating your first content container.</p>
+                        <a href="{% url 'add_category' %}" class="btn btn-sm btn-outline-light border-secondary mt-2 px-4">Create Now</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

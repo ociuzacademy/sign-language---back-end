@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ action }} FAQ | SignAdmin{% endblock %}
+{% block header %}{{ action }} FAQ Entry{% endblock %}
+
+{% block back_button %}
+<a href="{% url 'faq_list' %}" class="back-btn">
+    <i class="fas fa-arrow-left"></i>
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="glass-card">
+            <form method="post">
+                {% csrf_token %}
+                
+                <div class="mb-4">
+                    <label class="form-label text-dim small text-uppercase fw-bold">Question</label>
+                    <input type="text" name="question" class="form-control" 
+                           value="{{ faq.question|default_if_none:'' }}" placeholder="e.g. How do I record a new sign?" required>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label text-dim small text-uppercase fw-bold">Answer</label>
+                    <textarea name="answer" class="form-control" rows="6" placeholder="Provide a detailed explanation..." required>{{ faq.answer|default_if_none:'' }}</textarea>
+                </div>
+
+                <div class="mt-5">
+                    <button type="submit" class="btn btn-premium w-100 py-3 d-flex align-items-center justify-content-center">
+                        <i class="fas fa-save me-2"></i> Save FAQ
+                    </button>
+                    <a href="{% url 'faq_list' %}" class="btn btn-link w-100 mt-2 text-dim text-decoration-none">
+                        Discard and return
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+
+{% block title %}Add Category | SignAdmin{% endblock %}
+{% block header %}Create New Category{% endblock %}
+
+{% block back_button %}
+<a href="{% url 'category_list' %}" class="back-btn">
+    <i class="fas fa-arrow-left"></i>
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="glass-card">
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                
+                <div class="mb-4">
+                    <label class="form-label text-dim small text-uppercase fw-bold">Category Name</label>
+                    <input type="text" name="name" class="form-control" placeholder="e.g. Greetings" required>
+                </div>
+
+                <div class="row g-4 mb-4">
+                    <div class="col-md-6">
+                        <label class="form-label text-dim small text-uppercase fw-bold">Cover Image</label>
+                        <div class="p-3 rounded-4 border-dashed text-center" style="border: 2px dashed var(--glass-border); background: rgba(255,255,255,0.02);">
+                            <i class="fas fa-image fa-lg text-dim mb-2"></i>
+                            <input type="file" name="image" class="form-control form-control-sm mt-1" accept="image/*">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-dim small text-uppercase fw-bold">Intro Video (MP4)</label>
+                        <div class="p-3 rounded-4 border-dashed text-center" style="border: 2px dashed var(--glass-border); background: rgba(255,255,255,0.02);">
+                            <i class="fas fa-video fa-lg text-dim mb-2"></i>
+                            <input type="file" name="video" class="form-control form-control-sm mt-1" accept="video/*">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label text-dim small text-uppercase fw-bold">Description</label>
+                    <textarea name="description" class="form-control" rows="4" placeholder="Briefly describe this category..."></textarea>
+                </div>
+
+                <div class="mt-5">
+                    <button type="submit" class="btn btn-premium w-100 py-3 d-flex align-items-center justify-content-center">
+                        <i class="fas fa-check-circle me-2"></i> Save Category
+                    </button>
+                    <a href="{% url 'category_list' %}" class="btn btn-link w-100 mt-3 text-dim text-decoration-none">
+                        Cancel and return
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

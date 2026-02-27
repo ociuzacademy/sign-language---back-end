@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+
+{% block title %}Create Quiz | SignAdmin{% endblock %}
+{% block header %}Quiz Configuration{% endblock %}
+
+{% block back_button %}
+<a href="{% url 'view_all_levels' %}" class="back-btn">
+    <i class="fas fa-arrow-left"></i>
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="glass-card">
+            <div class="d-flex align-items-center mb-4 border-bottom border-secondary pb-3">
+                <div class="rounded-circle bg-primary bg-opacity-10 p-3 text-primary me-3">
+                    <i class="fas fa-magic fa-lg"></i>
+                </div>
+                <div>
+                    <h2 class="h4 mb-0">Quiz Blueprint</h2>
+                    <p class="text-dim small mb-0">Define the scope of your assessment</p>
+                </div>
+            </div>
+
+            <form method="post" id="quizForm">
+                {% csrf_token %}
+                
+                <div class="mb-4">
+                    <label class="form-label text-dim small text-uppercase fw-bold">Quiz Title</label>
+                    <input type="text" id="quiz_title" name="quiz_title" class="form-control" placeholder="e.g. Intermediate Finger Spelling" required>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label text-dim small text-uppercase fw-bold">Quiz Description (Optional)</label>
+                    <textarea name="description" class="form-control" rows="3" placeholder="Explain what this quiz covers..."></textarea>
+                </div>
+
+                <div class="alert alert-info py-3 border-0 rounded-4" style="background: rgba(99, 102, 241, 0.1); color: var(--primary);">
+                    <div class="d-flex">
+                        <i class="fas fa-info-circle mt-1 me-3"></i>
+                        <p class="small mb-0">In the next step, you will be able to hand-pick specific questions from your global repository.</p>
+                    </div>
+                </div>
+
+                <div class="mt-5">
+                    <button type="submit" class="btn btn-premium w-100 py-3 d-flex align-items-center justify-content-center">
+                        Proceed to Selection <i class="fas fa-chevron-right ms-2"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

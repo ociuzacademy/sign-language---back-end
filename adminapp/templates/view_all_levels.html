@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+
+{% block title %}All Levels | SignAdmin{% endblock %}
+{% block header %}Curriculum Levels{% endblock %}
+
+{% block back_button %}
+<a href="{% url 'admin_index' %}" class="back-btn">
+    <i class="fas fa-arrow-left"></i>
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    {% for level in levels %}
+    <div class="col-md-4">
+        <div class="glass-card h-100">
+            <div class="text-center mb-4">
+                {% if level.icon %}
+                    <div class="p-3 rounded-circle d-inline-block mb-3" style="background: rgba(255,255,255,0.05); width: 120px; height: 120px;">
+                        <img src="{{ level.icon.url }}" class="img-fluid rounded-circle" style="width: 100%; height: 100%; object-fit: cover;">
+                    </div>
+                {% else %}
+                    <div class="p-3 rounded-circle d-inline-flex align-items-center justify-content-center mb-3 text-dim" style="background: rgba(255,255,255,0.05); width: 120px; height: 120px;">
+                        <i class="fas fa-layer-group fa-3x opacity-25"></i>
+                    </div>
+                {% endif %}
+                <h3 class="h4 mb-1">{{ level.name }}</h3>
+                <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-1">Tier {{ forloop.counter }}</span>
+            </div>
+
+            <div class="space-y-3 mb-4">
+                <div class="d-flex justify-content-between text-dim small border-bottom border-secondary pb-2 mb-2">
+                    <span><i class="fas fa-tasks me-2"></i> Total Quizzes</span>
+                    <span class="fw-bold text-white">{{ level.total_quizzes }}</span>
+                </div>
+                <div class="d-flex justify-content-between text-dim small border-bottom border-secondary pb-2 mb-2">
+                    <span><i class="fas fa-folder me-2"></i> Category Quizzes</span>
+                    <span class="fw-bold text-white">{{ level.survey_count }}</span>
+                </div>
+                <div class="d-flex justify-content-between text-dim small">
+                    <span><i class="fas fa-spell-check me-2"></i> Level Quizzes</span>
+                    <span class="fw-bold text-white">{{ level.sign_quiz_count }}</span>
+                </div>
+            </div>
+
+            <div class="d-grid gap-2">
+                <a href="{% url 'view_level_details' level.id %}" class="btn btn-premium py-2">
+                    <i class="fas fa-search me-2"></i> View Syllabus
+                </a>
+                <div class="d-flex gap-2">
+                    <a href="{% url 'edit_level' level.id %}" class="btn btn-sm btn-outline-light border-0 flex-grow-1" style="background: rgba(255,255,255,0.05);">
+                        <i class="fas fa-edit me-1"></i> Edit
+                    </a>
+                    <a href="{% url 'delete_level' level.id %}" class="btn btn-sm btn-outline-danger border-0 flex-grow-1" style="background: rgba(244,63,94,0.05);" onclick="return confirm('Delete level?')">
+                        <i class="fas fa-trash me-1"></i> Delete
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12 text-center py-5">
+        <div class="glass-card py-5">
+            <i class="fas fa-mountain fa-4x text-dim mb-4 opacity-25"></i>
+            <h3 class="text-dim">No levels defined yet</h3>
+            <p class="text-dim mb-4">Levels help structure the learning path for students.</p>
+            <a href="{% url 'manage_levels' %}" class="btn btn-premium px-5">Add First Level</a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

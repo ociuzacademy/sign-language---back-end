@@ -1,0 +1,159 @@
+{% extends 'base.html' %}
+
+{% block title %}Add Lesson | SignAdmin{% endblock %}
+{% block header %}Create New Lesson{% endblock %}
+
+{% block back_button %}
+<a href="{% url 'lesson_list' %}" class="back-btn">
+    <i class="fas fa-arrow-left"></i>
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="glass-card">
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-4">
+                            <label class="form-label text-dim small text-uppercase fw-bold">Lesson Name</label>
+                            <input type="text" name="name" class="form-control" placeholder="e.g. Hello / Namaste" required>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label text-dim small text-uppercase fw-bold">Description</label>
+                            <textarea name="description" class="form-control" rows="5" placeholder="Explain the sign movement..." required></textarea>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-6">
+                                <div class="mb-4">
+                                    <label class="form-label text-dim small text-uppercase fw-bold">Category</label>
+                                    <select name="category" class="form-select" required style="background-color: rgba(255,255,255,0.05) !important;">
+                                        <option value="" disabled selected>Select</option>
+                                        {% for category in categories %}
+                                        <option value="{{ category.name }}">{{ category.name }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="mb-4">
+                                    <label class="form-label text-dim small text-uppercase fw-bold">Level</label>
+                                    <select name="level" class="form-select" style="background-color: rgba(255,255,255,0.05) !important;">
+                                        <option value="" disabled selected>Select</option>
+                                        {% for level in levels %}
+                                        <option value="{{ level.name }}">{{ level.name }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="mb-4">
+                            <label class="form-label text-dim small text-uppercase fw-boldDisplay">Visual Demonstration</label>
+                            
+                            <ul class="nav nav-tabs border-0 mb-3" id="mediaTab" role="tablist" style="background: rgba(255,255,255,0.02); border-radius: 12px; padding: 5px;">
+                                <li class="nav-item w-50" role="presentation">
+                                    <button class="nav-link active w-100 border-0 py-2 small" id="image-tab" data-bs-toggle="tab" data-bs-target="#image-pane" type="button" role="tab" style="border-radius: 8px;">
+                                        <i class="fas fa-image me-1"></i> Image
+                                    </button>
+                                </li>
+                                <li class="nav-item w-50" role="presentation">
+                                    <button class="nav-link w-100 border-0 py-2 small" id="video-tab" data-bs-toggle="tab" data-bs-target="#video-pane" type="button" role="tab" style="border-radius: 8px;">
+                                        <i class="fas fa-video me-1"></i> Video
+                                    </button>
+                                </li>
+                            </ul>
+
+                            <div class="tab-content">
+                                <!-- Image Upload -->
+                                <div class="tab-pane fade show active" id="image-pane" role="tabpanel">
+                                    <div class="p-4 rounded-4 border-dashed text-center position-relative mb-3" style="border: 2px dashed var(--glass-border); background: rgba(255,255,255,0.02); min-height: 200px;">
+                                        <div id="image-placeholder">
+                                            <i class="fas fa-image fa-3x text-dim mb-3"></i>
+                                            <p class="text-dim small">Upload sign image</p>
+                                        </div>
+                                        <img id="image-preview" src="#" alt="Preview" class="img-fluid rounded-4 shadow-lg" style="display: none; max-height: 180px;">
+                                        <input type="file" name="image" id="image-input" class="form-control mt-3" accept="image/*" onchange="previewImage(event)">
+                                    </div>
+                                </div>
+                                
+                                <!-- Video Upload -->
+                                <div class="tab-pane fade" id="video-pane" role="tabpanel">
+                                    <div class="p-4 rounded-4 border-dashed text-center position-relative mb-3" style="border: 2px dashed var(--glass-border); background: rgba(255,255,255,0.02); min-height: 200px;">
+                                        <div id="video-placeholder">
+                                            <i class="fas fa-video fa-3x text-dim mb-3"></i>
+                                            <p class="text-dim small">Upload sign video (MP4)</p>
+                                        </div>
+                                        <video id="video-preview" class="img-fluid rounded-4 shadow-lg w-100" style="display: none; max-height: 180px;" controls></video>
+                                        <input type="file" name="video" id="video-input" class="form-control mt-3" accept="video/mp4,video/x-m4v,video/*" onchange="previewVideo(event)">
+                                    </div>
+                                </div>
+                            </div>
+                            <p class="text-dim x-small text-center mt-2">Recommended: clear demonstrations with good lighting</p>
+                        </div>
+
+                        <div class="mb-4">
+                             <label class="form-label text-dim small text-uppercase fw-bold">Reference AI Data (Optional)</label>
+                             <div class="alert alert-info py-2 small border-0" style="background: rgba(99, 102, 241, 0.1); color: var(--primary);">
+                                <i class="fas fa-info-circle me-1"></i> Landmarks can be captured later.
+                             </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-4 pt-3 border-top border-secondary">
+                    <button type="submit" class="btn btn-premium w-100 py-3 d-flex align-items-center justify-content-center">
+                        <i class="fas fa-cloud-upload-alt me-2"></i> Publish Lesson
+                    </button>
+                    <a href="{% url 'lesson_list' %}" class="btn btn-link w-100 mt-2 text-dim text-decoration-none">
+                        Discard and return
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function previewImage(event) {
+        const input = event.target;
+        const preview = document.getElementById('image-preview');
+        const placeholder = document.getElementById('image-placeholder');
+
+        if (input.files && input.files[0]) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                preview.src = e.target.result;
+                preview.style.display = 'block';
+                placeholder.style.display = 'none';
+            }
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+
+    function previewVideo(event) {
+        const input = event.target;
+        const preview = document.getElementById('video-preview');
+        const placeholder = document.getElementById('video-placeholder');
+
+        if (input.files && input.files[0]) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                preview.src = e.target.result;
+                preview.style.display = 'block';
+                placeholder.style.display = 'none';
+            }
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+</script>
+{% endblock %}

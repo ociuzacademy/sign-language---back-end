@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard | SignAdmin{% endblock %}
+{% block header %}Dashboard Overview{% endblock %}
+
+{% block back_button %}{# No back button on dashboard #}{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Stats Cards -->
+    <div class="col-md-4">
+        <div class="glass-card text-center p-4">
+            <div class="mb-3">
+                <i class="fas fa-folder fa-2x text-primary"></i>
+            </div>
+            <h3 class="h2 mb-1">Categories</h3>
+            <p class="text-dim mb-3">Manage content groups</p>
+            <div class="d-flex gap-2 justify-content-center">
+                <a href="{% url 'add_category' %}" class="btn btn-sm btn-premium px-3">Add</a>
+                <a href="{% url 'category_list' %}" class="btn btn-sm btn-outline-light border-0 px-3" style="background: rgba(255,255,255,0.05);">Manage</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="glass-card text-center p-4">
+            <div class="mb-3">
+                <i class="fas fa-book-open fa-2x text-info"></i>
+            </div>
+            <h3 class="h2 mb-1">Lessons</h3>
+            <p class="text-dim mb-3">Handle sign lessons</p>
+            <div class="d-flex gap-2 justify-content-center">
+                <a href="{% url 'add_lesson' %}" class="btn btn-sm btn-premium px-3">Add</a>
+                <a href="{% url 'lesson_list' %}" class="btn btn-sm btn-outline-light border-0 px-3" style="background: rgba(255,255,255,0.05);">Manage</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="glass-card text-center p-4">
+            <div class="mb-3">
+                <i class="fas fa-vial fa-2x text-danger"></i>
+            </div>
+            <h3 class="h2 mb-1">Quizzes</h3>
+            <p class="text-dim mb-3">Assessments & Exams</p>
+            <div class="d-flex gap-2 justify-content-center mt-2">
+                <a href="{% url 'create_quiz' %}" class="btn btn-sm btn-premium px-3">Build</a>
+                <a href="{% url 'unified_quiz_list' %}" class="btn btn-sm btn-outline-light border-0 px-3" style="background: rgba(255,255,255,0.05);">Manage</a>
+                <a href="{% url 'view_quiz_attempts' %}" class="btn btn-sm btn-outline-info border-0 px-3" style="background: rgba(13,202,240,0.1);">Results</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- AI Integration Note -->
+<div class="row mt-5">
+    <div class="col-12">
+        <div class="glass-card p-4 d-flex align-items-center justify-content-between" style="background: linear-gradient(90deg, rgba(99, 102, 241, 0.1), rgba(168, 85, 247, 0.1));">
+            <div>
+                <h4 class="mb-1"><i class="fas fa-robot me-2 text-primary"></i> AI Engine Active</h4>
+                <p class="text-dim mb-0">System is ready for Sign Landmark verification and hand tracking.</p>
+            </div>
+            <span class="badge bg-success px-3 py-2 rounded-pill">System Online</span>
+        </div>
+    </div>
+</div>
+
+<!-- AI Detection Tool Entry -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="glass-card p-4">
+            <div class="row align-items-center">
+                <div class="col-md-2 text-center border-end border-light">
+                    <i class="fas fa-magic fa-4x text-premium mb-0"></i>
+                </div>
+                <div class="col-md-7 ps-4">
+                    <h4 class="mb-1">Sign Language AI Tester</h4>
+                    <p class="text-dim mb-0">Validate your sign detection model using your own webcam or by uploading images. Test the accuracy of your curriculum in real-time.</p>
+                </div>
+                <div class="col-md-3 text-end">
+                    <a href="{% url 'detect_sign_admin' %}" class="btn btn-premium px-4 py-2">Open AI Tester</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,142 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit Lesson | SignAdmin{% endblock %}
+{% block header %}Update Lesson: {{ lesson.name }}{% endblock %}
+
+{% block back_button %}
+<a href="{% url 'lesson_list' %}" class="back-btn">
+    <i class="fas fa-arrow-left"></i>
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="glass-card">
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-4">
+                            <label class="form-label text-dim small text-uppercase fw-bold">Lesson Name</label>
+                            <input type="text" name="name" class="form-control" value="{{ lesson.name }}" required>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label text-dim small text-uppercase fw-bold">Description</label>
+                            <textarea name="description" class="form-control" rows="5" required>{{ lesson.description }}</textarea>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-6">
+                                <div class="mb-4">
+                                    <label class="form-label text-dim small text-uppercase fw-bold">Category</label>
+                                    <select name="category" class="form-select" required style="background-color: rgba(255,255,255,0.05) !important;">
+                                        {% for cat in categories %}
+                                        <option value="{{ cat.id }}" {% if cat.id == lesson.category.id %}selected{% endif %}>{{ cat.name }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="mb-4">
+                                    <label class="form-label text-dim small text-uppercase fw-bold">Level</label>
+                                    <select name="level" class="form-select" style="background-color: rgba(255,255,255,0.05) !important;">
+                                        <option value="">No Level</option>
+                                        {% for lvl in levels %}
+                                        <option value="{{ lvl.id }}" {% if lesson.level and lvl.id == lesson.level.id %}selected{% endif %}>{{ lvl.name }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                        <div class="mb-4">
+                            <label class="form-label text-dim small text-uppercase fw-boldDisplay">Asset Management</label>
+
+                            <ul class="nav nav-tabs border-0 mb-3" id="mediaTab" role="tablist" style="background: rgba(255,255,255,0.02); border-radius: 12px; padding: 5px;">
+                                <li class="nav-item w-50" role="presentation">
+                                    <button class="nav-link {% if lesson.image or not lesson.video %}active{% endif %} w-100 border-0 py-2 small" id="image-tab" data-bs-toggle="tab" data-bs-target="#image-pane" type="button" role="tab" style="border-radius: 8px;">
+                                        <i class="fas fa-image me-1"></i> Image
+                                    </button>
+                                </li>
+                                <li class="nav-item w-50" role="presentation">
+                                    <button class="nav-link {% if lesson.video and not lesson.image %}active{% endif %} w-100 border-0 py-2 small" id="video-tab" data-bs-toggle="tab" data-bs-target="#video-pane" type="button" role="tab" style="border-radius: 8px;">
+                                        <i class="fas fa-video me-1"></i> Video
+                                    </button>
+                                </li>
+                            </ul>
+
+                            <div class="tab-content">
+                                <!-- Image Upload -->
+                                <div class="tab-pane fade {% if lesson.image or not lesson.video %}show active{% endif %}" id="image-pane" role="tabpanel">
+                                    <div class="p-4 rounded-4 border-dashed text-center position-relative mb-3" style="border: 2px dashed var(--glass-border); background: rgba(255,255,255,0.02); min-height: 200px;">
+                                        {% if lesson.image %}
+                                            <img id="image-preview" src="{{ lesson.image.url }}" alt="Preview" class="img-fluid rounded-4 shadow-lg" style="max-height: 180px; object-fit: cover;">
+                                        {% else %}
+                                            <div id="image-placeholder">
+                                                <i class="fas fa-image fa-3x text-dim mb-3"></i>
+                                                <p class="text-dim small">No image uploaded</p>
+                                            </div>
+                                            <img id="image-preview" src="#" alt="Preview" class="img-fluid rounded-4 shadow-lg" style="display: none; max-height: 180px;">
+                                        {% endif %}
+                                        <input type="file" name="image" id="image-input" class="form-control mt-3" accept="image/*" onchange="previewUpdate(event, 'image')">
+                                    </div>
+                                </div>
+                                
+                                <!-- Video Upload -->
+                                <div class="tab-pane fade {% if lesson.video and not lesson.image %}show active{% endif %}" id="video-pane" role="tabpanel">
+                                    <div class="p-4 rounded-4 border-dashed text-center position-relative mb-3" style="border: 2px dashed var(--glass-border); background: rgba(255,255,255,0.02); min-height: 200px;">
+                                        {% if lesson.video %}
+                                            <video id="video-preview" src="{{ lesson.video.url }}" class="img-fluid rounded-4 shadow-lg w-100" style="max-height: 180px;" controls></video>
+                                        {% else %}
+                                            <div id="video-placeholder">
+                                                <i class="fas fa-video fa-3x text-dim mb-3"></i>
+                                                <p class="text-dim small">No video uploaded</p>
+                                            </div>
+                                            <video id="video-preview" class="img-fluid rounded-4 shadow-lg w-100" style="display: none; max-height: 180px;" controls></video>
+                                        {% endif %}
+                                        <input type="file" name="video" id="video-input" class="form-control mt-3" accept="video/*" onchange="previewUpdate(event, 'video')">
+                                    </div>
+                                </div>
+                            </div>
+                            <p class="text-dim x-small text-center mt-2">Update the visual demonstration for this sign.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-4 pt-3 border-top border-secondary">
+                    <button type="submit" class="btn btn-premium w-100 py-3 d-flex align-items-center justify-content-center">
+                        <i class="fas fa-save me-2"></i> Update Lesson
+                    </button>
+                    <a href="{% url 'lesson_list' %}" class="btn btn-link w-100 mt-2 text-dim text-decoration-none">
+                        Discard changes
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    function previewUpdate(event, type) {
+        const input = event.target;
+        const preview = document.getElementById(`${type}-preview`);
+        const placeholder = document.getElementById(`${type}-placeholder`);
+
+        if (input.files && input.files[0]) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                if (preview) {
+                    preview.src = e.target.result;
+                    preview.style.display = 'block';
+                }
+                if (placeholder) placeholder.style.display = 'none';
+            }
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+</script>
+{% endblock %}

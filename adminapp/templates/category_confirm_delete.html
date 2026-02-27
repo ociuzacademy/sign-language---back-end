@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete Category | SignAdmin{% endblock %}
+{% block header %}Category Deletion{% endblock %}
+
+{% block back_button %}
+<a href="{% url 'category_list' %}" class="back-btn">
+    <i class="fas fa-arrow-left"></i>
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-5">
+        <div class="glass-card text-center">
+            <div class="mb-4">
+                <div class="rounded-circle bg-danger bg-opacity-10 d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                    <i class="fas fa-exclamation-triangle fa-2x text-danger"></i>
+                </div>
+                <h2 class="h4 text-white">Delete Category?</h2>
+                <p class="text-dim">You are about to remove a primary learning category.</p>
+            </div>
+
+            <div class="bg-white bg-opacity-5 rounded-4 p-4 mb-5 border border-secondary text-start">
+                <div class="d-flex align-items-center mb-3">
+                    {% if category.image %}
+                        <img src="{{ category.image.url }}" class="rounded-3 me-3" style="width: 60px; height: 60px; object-fit: cover;">
+                    {% endif %}
+                    <div>
+                        <p class="mb-0 text-white fw-bold">{{ category.name }}</p>
+                        <p class="text-dim x-small mb-0">{{ category.description|truncatechars:100 }}</p>
+                    </div>
+                </div>
+                <div class="alert alert-warning py-2 mb-0 border-0 rounded-3" style="background: rgba(245, 158, 11, 0.1); color: #f59e0b;">
+                    <i class="fas fa-info-circle me-2 small"></i>
+                    <span class="x-small">All lessons and quizzes linked to this category will be orphaned or deleted.</span>
+                </div>
+            </div>
+
+            <form method="post">
+                {% csrf_token %}
+                <div class="d-grid gap-3">
+                    <button type="submit" class="btn btn-danger py-3 fw-bold shadow-lg">
+                        <i class="fas fa-trash-alt me-2"></i> Confirm and Erase Category
+                    </button>
+                    <a href="{% url 'category_list' %}" class="btn btn-outline-light border-secondary py-3">
+                        Cancel and Go Back
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

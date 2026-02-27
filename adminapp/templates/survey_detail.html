@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ survey.title }} | Survey Details{% endblock %}
+{% block header %}{{ survey.title }}{% endblock %}
+
+{% block back_button %}
+<a href="{% url 'survey_list' %}" class="back-btn">
+    <i class="fas fa-arrow-left"></i>
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="row mb-5">
+    <div class="col-12">
+        <div class="glass-card">
+            <div class="d-flex flex-wrap gap-4 align-items-center">
+                <div class="d-flex align-items-center">
+                    <div class="rounded-circle bg-primary bg-opacity-10 p-3 text-primary me-3">
+                        <i class="fas fa-layer-group fa-lg"></i>
+                    </div>
+                    <div>
+                        <div class="h3 mb-0 text-white">{{ questions|length }}</div>
+                        <div class="text-dim small">Total Questions</div>
+                    </div>
+                </div>
+                <div class="d-flex align-items-center">
+                    <div class="rounded-circle bg-secondary bg-opacity-10 p-3 text-secondary me-3">
+                        <i class="fas fa-calendar-alt fa-lg"></i>
+                    </div>
+                    <div>
+                        <div class="h3 mb-0 text-white">{{ survey.created_at|date:"M d" }}</div>
+                        <div class="text-dim small">Created {{ survey.created_at|date:"Y" }}</div>
+                    </div>
+                </div>
+                <div class="d-flex align-items-center">
+                    <div class="rounded-circle bg-info bg-opacity-10 p-3 text-info me-3">
+                        <i class="fas fa-tag fa-lg"></i>
+                    </div>
+                    <div>
+                        <div class="h3 mb-0 text-white">{{ survey.category.name|default:"General" }}</div>
+                        <div class="text-dim small">Knowledge Category</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="question-list">
+    {% for question in questions %}
+    <div class="glass-card mb-4">
+        <div class="d-flex justify-content-between border-bottom border-secondary pb-3 mb-4">
+            <div class="d-flex align-items-center">
+                <span class="badge bg-primary me-3">Q{{ forloop.counter }}</span>
+                <span class="text-dim small">ID: #{{ question.id }}</span>
+            </div>
+            <div class="text-dim small">
+                <i class="fas fa-clock me-1"></i> 10s Timer
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-7">
+                <h4 class="h5 text-white mb-4">{{ question.text|default:"Visual identification required" }}</h4>
+                
+                <div class="row g-3">
+                    {% for option in question.options.all %}
+                    <div class="col-md-6">
+                        <div class="p-3 rounded-4 border h-100 position-relative {% if option.option_number == question.correct_answer %}border-success bg-success bg-opacity-10 text-success{% else %}border-white border-opacity-10 text-white{% endif %}" style="background-color: transparent !important; backdrop-filter: blur(10px);">
+                            <div class="d-flex justify-content-between mb-2">
+                                <span class="small fw-bold {% if option.option_number == question.correct_answer %}text-success{% else %}text-dim{% endif %}">Option {{ option.option_number }}</span>
+                                {% if option.option_number == question.correct_answer %}
+                                    <i class="fas fa-check-circle text-success"></i>
+                                {% endif %}
+                            </div>
+                            <div class="h-100 d-flex flex-column align-items-center justify-content-center p-2 rounded-3" style="background: rgba(255,255,255,0.03);">
+                                {% if option.image %}
+                                    <img src="{{ option.image.url }}" class="img-fluid rounded-2 mb-2" style="max-height: 80px; object-fit: cover;">
+                                {% endif %}
+                                {% if option.video %}
+                                    <video src="{{ option.video.url }}" class="img-fluid rounded-2 mb-2" style="max-height: 80px; object-fit: cover;" muted onmouseover="this.play()" onmouseout="this.pause()"></video>
+                                {% endif %}
+                                <span class="small text-center {% if question.correct_answer == option.option_number %}text-success fw-bold{% else %}text-white{% endif %}">{{ option.text|default:"Visual Option" }}</span>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="col-md-5">
+                {% if question.video %}
+                <div class="p-3 rounded-4 bg-black bg-opacity-20 text-center glass-card border-0 h-100 d-flex flex-column justify-content-center">
+                    <label class="form-label text-dim small text-uppercase mb-3 d-block">Video Demonstration</label>
+                    <video src="{{ question.video.url }}" class="img-fluid rounded-4 shadow-lg w-100" style="max-height: 250px; object-fit: contain;" controls></video>
+                </div>
+                {% elif question.image %}
+                <div class="p-3 rounded-4 bg-black bg-opacity-20 text-center glass-card border-0 h-100 d-flex flex-column justify-content-center">
+                    <label class="form-label text-dim small text-uppercase mb-3 d-block">Reference Media</label>
+                    <img src="{{ question.image.url }}" class="img-fluid rounded-4 shadow-lg cursor-zoom" style="max-height: 250px; object-fit: contain;">
+                </div>
+                {% else %}
+                <div class="h-100 d-flex align-items-center justify-content-center rounded-4 border border-dashed border-white border-opacity-10" style="background: rgba(255,255,255,0.01);">
+                    <div class="text-center text-dim p-4">
+                        <i class="fas fa-photo-video fa-3x mb-3 opacity-10"></i>
+                        <p class="small mb-0 opacity-25">Knowledge Based Question</p>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="mt-4 pt-3 border-top border-secondary d-flex gap-4">
+            <span class="text-dim small"><i class="fas fa-book me-2"></i> {{ question.lesson.name|default:"General Study" }}</span>
+            <span class="text-dim small"><i class="fas fa-poll me-2"></i> {{ question.lesson.level.name|default:"Mixed" }} Level</span>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<style>
+    .cursor-zoom {
+        cursor: zoom-in;
+        transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .cursor-zoom:hover {
+        transform: scale(1.02);
+    }
+</style>
+{% endblock %}
