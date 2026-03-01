@@ -2,11 +2,11 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
 from django.shortcuts import get_object_or_404
-from .models import Tbl_User, UserLevelProgress, Achievement, UserAchievement, Feedback
-from adminapp.models import Category, Lesson, Level, Question, Option
+from .models import Tbl_User, Achievement, UserAchievement, Feedback
+from adminapp.models import Category, Lesson
 import random
 from datetime import date, timedelta
-from .serializers import CategorySerializer, LessonSerializer, QuizQuestionSerializer
+from .serializers import CategorySerializer, LessonSerializer
 
 class RegisterAPI(APIView):
     def post(self, request):
@@ -92,24 +92,9 @@ class LessonDetailAPI(APIView):
             "id": lesson.id,
             "title": lesson.name,
             "theory": lesson.description,
-            "video_url": lesson.video.url if lesson.video else None,
             "practice_tips": "Ensure transitions are smooth."
         })
 
-class LevelQuestionsAPI(APIView):
-    def get(self, request, level_id):
-        questions = Question.objects.filter(lesson__level_id=level_id).order_by('?')[:5]
-        data = []
-        for q in questions:
-            options = q.options.all()
-            data.append({
-                "id": q.id,
-                "video_url": q.video.url if q.video else None,
-                "text": q.text,
-                "options": [{"id": o.option_number, "text": o.text} for o in options],
-                "correct_id": q.correct_answer
-            })
-        return Response(data)
 
 class SubmitQuizAPI(APIView):
     def post(self, request, level_id):
@@ -216,10 +201,7 @@ class UserAchievementsAPI(APIView):
 class VerifyGestureAPI(APIView):
     def post(self, request):
         lesson_id = request.data.get('expected_sign_id')
-        landmarks = request.data.get('landmarks') # Prefer landmarks if available
-        
-        # If they send base64, we'd need a landmark extraction step here.
-        # For now, let's support landmark-based verification which is more efficient for mobile.
+        landmarks = request.data.get('landmarks') 
         
         if not lesson_id or not landmarks:
             return Response({
@@ -269,3 +251,51 @@ class UserFeedbackAPI(APIView):
         message = request.data.get('message')
         Feedback.objects.create(user_id=user_id, message=message)
         return Response({"status": "success"})
+
+from adminapp.models import Quiz
+from userapp.models import UserQuizAttempt
+from .serializers import QuizSerializer
+
+class QuizListAPI(APIView):
+    def get(self, request):
+        category_id = request.query_params.get('category_id')
+        if category_id:
+            quizzes = Quiz.objects.filter(category_id=category_id)
+        else:
+            quizzes = Quiz.objects.all()
+        serializer = QuizSerializer(quizzes, many=True, context={'request': request})
+        return Response(serializer.data)
+
+class QuizDetailAPI(APIView):
+    def get(self, request, quiz_id):
+        quiz = get_object_or_404(Quiz, id=quiz_id)
+        serializer = QuizSerializer(quiz, context={'request': request})
+        return Response(serializer.data)
+
+class SubmitQuizAttemptAPI(APIView):
+    def post(self, request, quiz_id):
+        user_id = request.data.get('user_id')
+        score = request.data.get('score', 0)
+        
+        user = get_object_or_404(Tbl_User, id=user_id)
+        quiz = get_object_or_404(Quiz, id=quiz_id)
+        
+        attempt = UserQuizAttempt.objects.create(
+            user=user,
+            quiz=quiz,
+            score=score
+        )
+        
+        # Give rewards
+        xp_gained = score * 5
+        user.total_xp += xp_gained
+        user.today_xp += xp_gained
+        user.save()
+        
+        return Response({
+            "status": "success",
+            "attempt_id": attempt.id,
+            "xp_gained": xp_gained,
+            "current_xp": user.total_xp
+        })
+

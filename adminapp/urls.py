@@ -33,6 +33,7 @@ urlpatterns = [
 
       path('create-quiz/', views.create_quiz, name='create_quiz'),
     path('select-quiz-questions/', views.select_quiz_questions, name='select_quiz_questions'),
+    path('edit-quiz/<int:quiz_id>/', views.select_quiz_questions, name='edit_quiz'),
     path('get-questions/<int:level_id>/', views.get_questions_by_level, name='get_questions_by_level'),
       path('levels/', views.view_all_levels, name='view_all_levels'),
     path('levels/<int:level_id>/', views.view_level_details, name='view_level_details'),

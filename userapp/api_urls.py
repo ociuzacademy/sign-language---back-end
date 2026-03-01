@@ -12,10 +12,11 @@ urlpatterns = [
     path('categories/<int:category_id>/lessons', LessonListAPI.as_view()),
     path('lessons/<int:lesson_id>', LessonDetailAPI.as_view()),
     
-    # Quizzes & Mastery
-    path('levels/<int:level_id>/questions', LevelQuestionsAPI.as_view()),
-    path('levels/<int:level_id>/submit', SubmitQuizAPI.as_view()),
+    # Quizzes & Mastery (Simplified for now)
     path('modules/<int:id>/complete', ModuleCompleteAPI.as_view()),
+    path('quizzes', QuizListAPI.as_view()),
+    path('quizzes/<int:quiz_id>', QuizDetailAPI.as_view()),
+    path('quizzes/<int:quiz_id>/submit', SubmitQuizAttemptAPI.as_view()),
     
     # User Vitality & Streaks
     path('user/vitals', UserVitalsAPI.as_view()),

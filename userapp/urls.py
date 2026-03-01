@@ -9,7 +9,6 @@ from drf_yasg import openapi
 from .views import *
 from rest_framework.routers import DefaultRouter
 
-
 schema_view = get_schema_view(
     openapi.Info(
         title="Sign Language API",
@@ -26,7 +25,6 @@ schema_view = get_schema_view(
 
 router = DefaultRouter()
 router.register(r"user_registeration",UserRegistrationView,basename='user_registeration')
-
 
 urlpatterns = [
     re_path(
@@ -53,28 +51,11 @@ urlpatterns = [
 
     path('categories/', CategoryListView.as_view(), name='category-list'),
     
-
     path('lessons/', AllLessonsView.as_view(), name='all-lessons'),
     path('categories/<int:category_id>/lessons/', LessonByCategoryView.as_view(), name='lessons-by-category'),
-    path('questions/', AllQuestionsView.as_view(), name='all-questions'),
-
-
-    path('random-questions/<int:category_id>/', RandomQuestionsView.as_view(), name='random-questions'),
-    path('answer-question/', AnswerQuestionView.as_view(), name='answer-question'),
-
- 
-    path('api/levels/<int:level_id>/questions/', get_level_questions),
-    path('api/levels/<int:level_id>/answers/', submit_level_answers),
-    
-    path('levels/', LevelListView.as_view(), name='level-list'),
-
 
     path('faqs/', FAQListView.as_view(), name='faq_list_api'),
     path('validate-sign/', ValidateSignView.as_view(), name='validate-sign'),
     path('download-model/', AIModelDownloadView.as_view(), name='download-model'),
     path('detect-sign/', DetectSignView.as_view(), name='detect-sign'),
-    path('quizzes/', SignQuizListView.as_view(), name='quiz-list-api'),
-    path('quizzes/<int:quiz_id>/', SignQuizDetailView.as_view(), name='quiz-detail-api'),
-    path('quizzes/<int:quiz_id>/submit/', submit_quiz_attempt, name='submit-quiz-attempt'),
-    path('quizzes/attempts/<int:user_id>/', UserQuizAttemptsView.as_view(), name='user-quiz-attempts'),
 ]

@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 
-{% block title %}Select Questions | SignAdmin{% endblock %}
-{% block header %}Select Questions for "{{ quiz.title }}"{% endblock %}
+{% block title %}Add Questions | SignAdmin{% endblock %}
+{% block header %}Add Questions to "{{ quiz.title }}"{% endblock %}
 
 {% block back_button %}
 <a href="{% url 'create_quiz' %}" class="back-btn">
@@ -11,126 +11,70 @@
 
 {% block content %}
 <div class="row">
-    <div class="col-lg-12">
+    <div class="col-lg-8">
         <div class="glass-card mb-4">
-            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
-                <div class="d-flex align-items-center">
-                    <div class="rounded-circle bg-secondary bg-opacity-10 p-3 text-secondary me-3">
-                        <i class="fas fa-list-ul fa-lg"></i>
-                    </div>
-                    <div>
-                        <div class="h5 mb-0 text-white">Global Question Repository</div>
-                        <div class="text-dim small">Select any questions from your entire system for this quiz</div>
+            <h4 class="mb-3">Add a New Question</h4>
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="add_question">
+                
+                <div class="mb-3">
+                    <label class="form-label text-dim">Question Text (Optional if image attached)</label>
+                    <textarea name="text" class="form-control" rows="2"></textarea>
+                </div>
+                
+                <div class="row mb-3">
+                    <div class="col-12">
+                        <label class="form-label text-dim">Image (Optional)</label>
+                        <input type="file" name="image" class="form-control" accept="image/*">
                     </div>
                 </div>
-                <div class="d-flex gap-2">
-                    <button type="button" id="select-all" class="btn btn-sm btn-outline-light border-secondary">
-                        <i class="fas fa-check-double me-2"></i> Select All
-                    </button>
-                    <button type="button" id="deselect-all" class="btn btn-sm btn-outline-light border-secondary">
-                        <i class="fas fa-minus-circle me-2"></i> Deselect All
-                    </button>
+
+                <h5 class="mt-4 mb-3">Options</h5>
+                <div class="alert alert-info py-2">Select the radio button next to the correct answer.</div>
+                
+                {% for i in "1234" %}
+                <div class="input-group mb-3">
+                    <div class="input-group-text bg-dark border-secondary">
+                        <input class="form-check-input mt-0" type="radio" name="correct_option" value="{{ i }}" {% if i == "1" %}checked{% endif %}>
+                    </div>
+                    <input type="text" name="option_{{ i }}" class="form-control" placeholder="Option {{ i }} Text" required>
                 </div>
-            </div>
+                {% endfor %}
+
+                <button type="submit" class="btn btn-primary mt-2">Add Question</button>
+            </form>
         </div>
-
-        <form method="post" id="questionSelectionForm">
-            {% csrf_token %}
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="glass-card">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4 class="mb-0">Quiz Questions</h4>
+                <span class="badge bg-secondary">{{ questions|length }}</span>
+            </div>
             
-            <div class="questions-repository mb-5">
-                {% if questions %}
-                    {% regroup questions by survey as survey_list %}
-                    {% for survey_group in survey_list %}
-                        <div class="glass-card mb-4">
-                            <div class="d-flex align-items-center mb-3 border-bottom border-secondary pb-3">
-                                <i class="fas fa-folder-open text-primary me-2"></i>
-                                <h4 class="h6 mb-0 text-uppercase fw-bold text-dim">{{ survey_group.grouper.title|default:"Standalone Repository" }}</h4>
-                            </div>
-                            
-                            <div class="list-group list-group-flush">
-                                {% for question in survey_group.list %}
-                                <label class="list-group-item list-group-item-action d-flex align-items-center gap-3 py-3 border-secondary" style="background: transparent !important; cursor: pointer;">
-                                    <input type="checkbox" name="selected_questions" value="{{ question.id }}" class="form-check-input flex-shrink-0" style="width: 20px; height: 20px;">
-                                    <div class="flex-grow-1">
-                                        <div class="d-flex justify-content-between">
-                                            <span class="fw-bold text-white small">{{ question.category.name }}</span>
-                                            <span class="text-dim x-small">ID: #{{ question.id }}</span>
-                                        </div>
-                                        <p class="text-dim small mb-0 mt-1">
-                                            {% if question.text %}
-                                                {{ question.text|truncatechars:150 }}
-                                            {% else %}
-                                                <i class="fas fa-image me-1"></i> Visual Identification Question
-                                            {% endif %}
-                                        </p>
-                                    </div>
-                                </label>
-                                {% endfor %}
-                            </div>
-                        </div>
-                    {% endfor %}
-                {% else %}
-                    <div class="glass-card text-center py-5">
-                        <i class="fas fa-search fa-4x text-dim mb-4 opacity-25"></i>
-                        <h3 class="text-dim">No questions found</h3>
-                        <p class="text-dim">There are no questions available in the repository yet.</p>
-                        <a href="{% url 'add_question' %}" class="btn btn-premium px-5 mt-3">Create First Question</a>
-                    </div>
-                {% endif %}
+            <div class="list-group list-group-flush mb-4">
+                {% for q in questions %}
+                <div class="list-group-item bg-transparent text-white border-secondary px-0">
+                    <div class="fw-bold mb-1">{{ forloop.counter }}. {{ q.text|default:"Visual Question" }}</div>
+                    <ul class="text-dim small ps-3 mb-0">
+                        {% for opt in q.options.all %}
+                        <li {% if opt.is_correct %}class="text-success fw-bold"{% endif %}>{{ opt.text }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% empty %}
+                <div class="text-dim py-3">No questions added yet.</div>
+                {% endfor %}
             </div>
 
-            {% if questions %}
-            <div class="sticky-bottom-action p-4 glass-card shadow-lg" style="position: sticky; bottom: 20px; background: rgba(30,41,59,0.9); z-index: 100;">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div class="text-dim small">
-                        <span id="selected-count" class="fw-bold text-white">0</span> questions selected for publication
-                    </div>
-                    <div class="d-flex gap-3">
-                        <a href="{% url 'create_quiz' %}" class="btn btn-outline-light border-secondary px-4">Cancel</a>
-                        <button type="submit" class="btn btn-premium px-5 py-2">
-                            <i class="fas fa-check-circle me-2"></i> Finalize and Publish Quiz
-                        </button>
-                    </div>
-                </div>
-            </div>
-            {% endif %}
-        </form>
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="finish">
+                <button type="submit" class="btn btn-success w-100">Finish Quiz Setup</button>
+            </form>
+        </div>
     </div>
 </div>
-
-<script>
-    document.addEventListener("DOMContentLoaded", function() {
-        const selectAllBtn = document.getElementById('select-all');
-        const deselectAllBtn = document.getElementById('deselect-all');
-        const checkboxes = document.querySelectorAll('input[name="selected_questions"]');
-        const countDisplay = document.getElementById('selected-count');
-        
-        function updateCount() {
-            const count = document.querySelectorAll('input[name="selected_questions"]:checked').length;
-            if (countDisplay) countDisplay.textContent = count;
-        }
-
-        checkboxes.forEach(cb => {
-            cb.addEventListener('change', updateCount);
-        });
-        
-        selectAllBtn.addEventListener('click', function() {
-            checkboxes.forEach(checkbox => checkbox.checked = true);
-            updateCount();
-        });
-        
-        deselectAllBtn.addEventListener('click', function() {
-            checkboxes.forEach(checkbox => checkbox.checked = false);
-            updateCount();
-        });
-        
-        document.getElementById('questionSelectionForm').addEventListener('submit', function(e) {
-            const selected = document.querySelectorAll('input[name="selected_questions"]:checked');
-            if (selected.length === 0) {
-                e.preventDefault();
-                alert('Please select at least one question to include in the quiz.');
-            }
-        });
-    });
-</script>
 {% endblock %}
