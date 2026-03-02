@@ -5,19 +5,10 @@
 
 {% block content %}
 <div class="row g-4 mb-5">
-    <div class="col-md-6">
+    <div class="col-md-12">
         <div class="glass-card d-flex align-items-center justify-content-between">
             <div>
-                <h3 class="h4 mb-1">Category Surveys</h3>
-                <p class="text-dim small mb-0">{{ surveys|length }} Active Questionnaires</p>
-            </div>
-            <a href="{% url 'add_question' %}" class="btn btn-premium btn-sm">Create New</a>
-        </div>
-    </div>
-    <div class="col-md-6">
-        <div class="glass-card d-flex align-items-center justify-content-between">
-            <div>
-                <h3 class="h4 mb-1">Level Quizzes</h3>
+                <h3 class="h4 mb-1">Quizzes</h3>
                 <p class="text-dim small mb-0">{{ sign_quizzes|length }} Performance Tests</p>
             </div>
             <a href="{% url 'create_quiz' %}" class="btn btn-premium btn-sm">Build Quiz</a>
@@ -42,27 +33,6 @@
                         </tr>
                     </thead>
                     <tbody>
-                        {% for survey in surveys %}
-                        <tr>
-                            <td>
-                                <div class="fw-bold text-white">{{ survey.title }}</div>
-                                <span class="x-small text-dim">Created on {{ survey.created_at|date:"M d, Y" }}</span>
-                            </td>
-                            <td><span class="badge bg-info-subtle text-info border border-info-subtle">Category Quiz</span></td>
-                            <td>
-                                <div class="small">{{ survey.category.name|default:"General" }}</div>
-                            </td>
-                            <td>{{ survey.q_count }} Qs</td>
-                            <td class="text-end">
-                                <a href="{% url 'survey_detail' survey.id %}" class="btn btn-sm btn-outline-light border-0"><i class="fas fa-eye"></i></a>
-                                <form method="post" action="{% url 'survey_delete' survey.id %}" class="d-inline">
-                                    {% csrf_token %}
-                                    <button type="submit" class="btn btn-sm btn-outline-danger border-0" onclick="return confirm('Delete this survey?')"><i class="fas fa-trash"></i></button>
-                                </form>
-                            </td>
-                        </tr>
-                        {% endfor %}
-                        
                         {% for quiz in sign_quizzes %}
                         <tr>
                             <td>

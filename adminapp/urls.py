@@ -40,6 +40,7 @@ urlpatterns = [
 
     path('delete-quiz/<int:quiz_id>/', delete_quiz, name='delete_quiz'),
     path('quizzes/', unified_quiz_list, name='unified_quiz_list'),
+    path('quiz-attempts/', views.view_quiz_attempts, name='view_quiz_attempts'),
 
      path("faqs/", faq_list, name="faq_list"),
     path("faqs/add/", add_faq, name="add_faq"),

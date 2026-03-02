@@ -29,8 +29,18 @@ class RegisterAPI(APIView):
         )
         
         return Response({
+            "status": "success",
+            "message": "User registered successfully",
             "token": f"mock_jwt_token_for_user_{user.id}",
-            "userID": user.id
+            "userID": user.id,
+            "user_id": str(user.id),
+            "user_name": user.username,
+            "user_email": user.email,
+            "data": {
+                "id": user.id,
+                "name": user.username,
+                "email": user.email
+            }
         }, status=status.HTTP_201_CREATED)
 
 class LoginAPI(APIView):
@@ -41,8 +51,20 @@ class LoginAPI(APIView):
         try:
             user = Tbl_User.objects.get(email=email, password=password)
             return Response({
+                "status": "success",
+                "message": "User logged in successfully",
                 "token": f"mock_jwt_token_for_user_{user.id}",
+                "user_id": str(user.id),
+                "user_name": user.username,
+                "user_email": user.email,
                 "userProfile": {
+                    "id": user.id,
+                    "name": user.username,
+                    "email": user.email,
+                    "streak": user.current_streak,
+                    "xp": user.total_xp
+                },
+                "user": {
                     "id": user.id,
                     "name": user.username,
                     "email": user.email,
@@ -280,10 +302,13 @@ class SubmitQuizAttemptAPI(APIView):
         user = get_object_or_404(Tbl_User, id=user_id)
         quiz = get_object_or_404(Quiz, id=quiz_id)
         
+        total_questions = quiz.questions.count()
+        
         attempt = UserQuizAttempt.objects.create(
             user=user,
             quiz=quiz,
-            score=score
+            score=score,
+            total_questions=total_questions
         )
         
         # Give rewards

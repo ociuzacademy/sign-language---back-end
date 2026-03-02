@@ -92,7 +92,13 @@ class CategoryListView(generics.ListAPIView):
 
 class AllLessonsView(generics.ListAPIView):
     serializer_class = LessonSerializer
-    queryset = Lesson.objects.select_related('category').all()
+
+    def get_queryset(self):
+        queryset = Lesson.objects.select_related('category').all()
+        category_id = self.request.query_params.get('category')
+        if category_id:
+            queryset = queryset.filter(category_id=category_id)
+        return queryset
 
 class LessonByCategoryView(generics.ListAPIView):
     serializer_class = LessonSerializer
