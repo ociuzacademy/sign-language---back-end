@@ -64,37 +64,61 @@ def category_delete(request, pk):
     return render(request, 'category_confirm_delete.html', {'category': category})
 
 def add_lesson(request):
+    pre_selected_category_id = request.GET.get('category_id')
+    
     if request.method == 'POST':
         try:
-            if not all([request.POST.get('name'), request.POST.get('description'), request.POST.get('category')]):
-                raise ValueError("All required fields must be filled")
+            name = request.POST.get('name')
+            description = request.POST.get('description')
+            category_id = request.POST.get('category_id') # From hidden field
+            
+            if not name or not description:
+                raise ValueError("Name and description are required")
+
             if not request.FILES.get('image'):
                 raise ValueError("An image demonstration must be provided")
-            try:
-                category = Category.objects.get(name=request.POST['category'])
-            except Category.DoesNotExist:
-                raise ValueError("Category does not exist")
 
-            lesson = Lesson(name=request.POST['name'], description=request.POST['description'], category=category)
+            category = None
+            if category_id and category_id.isdigit():
+                category = Category.objects.filter(id=category_id).first()
+
+            lesson = Lesson(name=name, description=description, category=category)
             if 'image' in request.FILES: lesson.image = request.FILES['image']
             if 'icon' in request.FILES: lesson.icon = request.FILES['icon']
             lesson.save()
+            
             messages.success(request, 'Lesson created successfully!')
-            return redirect('add_lesson')
+            # If we had a category, redirect back to that category list
+            if category_id:
+                return redirect(f'/lessons-list/?category={category_id}')
+            return redirect('lesson_list')
         except Exception as e:
             messages.error(request, f'Error: {str(e)}')
-            return render(request, 'lessons.html', {'categories': Category.objects.all(), 'preserved_data': request.POST})
-    return render(request, 'lessons.html', {'categories': Category.objects.all()})
+            return render(request, 'lessons.html', {'pre_selected_category_id': category_id})
+            
+    return render(request, 'lessons.html', {'pre_selected_category_id': pre_selected_category_id})
 
 def lesson_list(request):
     category_id = request.GET.get('category')
     selected_category = None
+    uncategorized_count = Lesson.objects.filter(category__isnull=True).count()
+    
     if category_id:
-        lessons = Lesson.objects.filter(category_id=category_id).select_related('category')
-        selected_category = get_object_or_404(Category, id=category_id)
+        if category_id == 'none':
+            lessons = Lesson.objects.filter(category__isnull=True)
+            selected_category = {'name': 'Uncategorized', 'id': 'none'}
+        else:
+            lessons = Lesson.objects.filter(category_id=category_id).select_related('category')
+            selected_category = get_object_or_404(Category, id=category_id)
     else:
         lessons = Lesson.objects.all().select_related('category')
-    return render(request, 'lesson_list.html', {'lessons': lessons, 'categories': Category.objects.all(), 'selected_category': selected_category})
+        
+    return render(request, 'lesson_list.html', {
+        'lessons': lessons, 
+        'categories': Category.objects.all(), 
+        'selected_category': selected_category,
+        'uncategorized_count': uncategorized_count
+    })
 
 def delete_lesson(request, lesson_id):
     lesson = get_object_or_404(Lesson, id=lesson_id)
@@ -202,11 +226,25 @@ def create_quiz(request):
     if request.method == 'POST':
         title = request.POST.get('quiz_title')
         description = request.POST.get('description', '')
-        quiz = Quiz.objects.create(title=title, description=description)
+        difficulty = request.POST.get('difficulty', 'easy')
+        category_id = request.POST.get('category')
+        
+        category = None
+        if category_id:
+            category = get_object_or_404(Category, id=category_id)
+            
+        quiz = Quiz.objects.create(
+            title=title, 
+            description=description, 
+            difficulty=difficulty,
+            category=category
+        )
         # Redirect to a page to add questions to this new quiz
         request.session['quiz_id'] = quiz.id
         return redirect('select_quiz_questions')
-    return render(request, 'create_quiz.html')
+        
+    categories = Category.objects.all()
+    return render(request, 'create_quiz.html', {'categories': categories})
 
 def delete_quiz(request, quiz_id):
     quiz = get_object_or_404(Quiz, id=quiz_id)

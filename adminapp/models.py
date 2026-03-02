@@ -21,15 +21,21 @@ class Lesson(models.Model):
     description = models.TextField()
     image = models.ImageField(upload_to='lesson_images/', null=True, blank=True)
     icon = models.ImageField(upload_to='lesson_icons/', null=True, blank=True)
-    category = models.ForeignKey(Category, on_delete=models.CASCADE, related_name='lessons')
+    category = models.ForeignKey(Category, on_delete=models.SET_NULL, null=True, blank=True, related_name='lessons')
     landmark_data = models.JSONField(null=True, blank=True, verbose_name="Sign Landmark Data")
 
     def __str__(self):
         return self.name
 
 class Quiz(models.Model):
+    DIFFICULTY_CHOICES = [
+        ('easy', 'Easy'),
+        ('medium', 'Medium'),
+        ('hard', 'Hard'),
+    ]
     title = models.CharField(max_length=200, verbose_name="Quiz Title")
     description = models.TextField(null=True, blank=True)
+    difficulty = models.CharField(max_length=20, choices=DIFFICULTY_CHOICES, default='easy')
     category = models.ForeignKey(Category, on_delete=models.SET_NULL, null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 

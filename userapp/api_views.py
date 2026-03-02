@@ -36,6 +36,20 @@ class RegisterAPI(APIView):
             "user_id": str(user.id),
             "user_name": user.username,
             "user_email": user.email,
+            "userProfile": {
+                "id": user.id,
+                "name": user.username,
+                "email": user.email,
+                "streak": 0,
+                "xp": 0
+            },
+            "user": {
+                "id": user.id,
+                "name": user.username,
+                "email": user.email,
+                "streak": 0,
+                "xp": 0
+            },
             "data": {
                 "id": user.id,
                 "name": user.username,
@@ -82,7 +96,13 @@ class ValidateTokenAPI(APIView):
 
 class CategoryListAPI(APIView):
     def get(self, request):
+        difficulty = request.query_params.get('difficulty')
         categories = Category.objects.all()
+        
+        if difficulty:
+            # Only show categories that have quizzes of this difficulty
+            categories = categories.filter(quiz__difficulty__iexact=difficulty).distinct()
+            
         data = []
         for cat in categories:
             data.append({
@@ -90,7 +110,8 @@ class CategoryListAPI(APIView):
                 "title": cat.name,
                 "icon_url": cat.image.url if cat.image else None,
                 "progress_percentage": 0, # To be calculated
-                "is_locked": False
+                "is_locked": False,
+                "video": None # Dummy for Flutter
             })
         return Response(data)
 
@@ -281,10 +302,14 @@ from .serializers import QuizSerializer
 class QuizListAPI(APIView):
     def get(self, request):
         category_id = request.query_params.get('category_id')
+        difficulty = request.query_params.get('difficulty')
+        
+        quizzes = Quiz.objects.all()
         if category_id:
-            quizzes = Quiz.objects.filter(category_id=category_id)
-        else:
-            quizzes = Quiz.objects.all()
+            quizzes = quizzes.filter(category_id=category_id)
+        if difficulty:
+            quizzes = quizzes.filter(difficulty__iexact=difficulty)
+            
         serializer = QuizSerializer(quizzes, many=True, context={'request': request})
         return Response(serializer.data)
 
@@ -299,7 +324,18 @@ class SubmitQuizAttemptAPI(APIView):
         user_id = request.data.get('user_id')
         score = request.data.get('score', 0)
         
-        user = get_object_or_404(Tbl_User, id=user_id)
+        # Try to find the user, fallback to first user for demo/testing if not found
+        try:
+            if user_id:
+                user = Tbl_User.objects.get(id=user_id)
+            else:
+                user = Tbl_User.objects.first()
+        except (Tbl_User.DoesNotExist, ValueError):
+            user = Tbl_User.objects.first()
+            
+        if not user:
+             return Response({"status": "failed", "message": "No users found in database. Please register first."}, status=404)
+
         quiz = get_object_or_404(Quiz, id=quiz_id)
         
         total_questions = quiz.questions.count()

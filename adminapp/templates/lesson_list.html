@@ -12,9 +12,11 @@
             </a>
         {% endif %}
     </div>
-    <a href="{% url 'add_lesson' %}" class="btn btn-premium">
+    {% if selected_category %}
+    <a href="{% url 'add_lesson' %}?category_id={{ selected_category.id }}" class="btn btn-premium">
         <i class="fas fa-plus me-2"></i> New Lesson
     </a>
+    {% endif %}
 </div>
 
 {% if selected_category %}
@@ -91,6 +93,21 @@
                 </form>
             </div>
         {% endfor %}
+
+        {% if uncategorized_count > 0 %}
+            <div class="col-md-4">
+                <form method="GET" action="{% url 'lesson_list' %}">
+                    <input type="hidden" name="category" value="none">
+                    <button type="submit" class="glass-card w-100 text-start border-0 py-4 px-4 position-relative overflow-hidden group text-white shadow-hover bg-opacity-25" style="background: rgba(255,100,100,0.1);">
+                        <div class="position-relative z-1">
+                            <h3 class="h4 mb-1 text-white fw-bold">Uncategorized</h3>
+                            <p class="text-white-50 small mb-0">{{ uncategorized_count }} Inbox Lesson{{ uncategorized_count|pluralize }}</p>
+                        </div>
+                        <i class="fas fa-inbox position-absolute text-white" style="right: 30px; top: 50%; transform: translateY(-50%); opacity: 0.6;"></i>
+                    </button>
+                </form>
+            </div>
+        {% endif %}
     </div>
 {% endif %}
 {% endblock %}

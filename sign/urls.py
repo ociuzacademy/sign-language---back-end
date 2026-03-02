@@ -41,7 +41,6 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('userapp/', include('userapp.urls')),
     path('api/', include('userapp.api_urls')), # New enterprise API
-    path('lessons-list/', AllLessonsView.as_view(), name='legacy-lessons-list'),
     path('', include('adminapp.urls')),
 
     

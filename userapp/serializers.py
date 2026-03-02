@@ -27,9 +27,11 @@ class CategorySerializer(serializers.ModelSerializer):
     image = serializers.SerializerMethodField()
     lesson_count = serializers.SerializerMethodField()
 
+    video = serializers.SerializerMethodField()
+
     class Meta:
         model = Category
-        fields = ['id', 'name', 'image', 'lesson_count']
+        fields = ['id', 'name', 'image', 'video', 'lesson_count']
 
     def get_lesson_count(self, obj):
         return obj.lessons.count()
@@ -37,14 +39,22 @@ class CategorySerializer(serializers.ModelSerializer):
     def get_image(self, obj):
         return obj.image.url if obj.image else None
 
+    def get_video(self, obj):
+        return None
+
 class LessonSerializer(serializers.ModelSerializer):
     image = serializers.SerializerMethodField()
 
+    video = serializers.SerializerMethodField()
+
     class Meta:
         model = Lesson
-        fields = ['id', 'name', 'description', 'image', 'landmark_data']
+        fields = ['id', 'name', 'description', 'image', 'video', 'landmark_data']
 
     def get_image(self, obj):
+        return obj.image.url if obj.image else None
+
+    def get_video(self, obj):
         return obj.image.url if obj.image else None
 
 class FAQSerializer(serializers.ModelSerializer):
@@ -69,7 +79,7 @@ class QuizSerializer(serializers.ModelSerializer):
     
     class Meta:
         model = Quiz
-        fields = ['id', 'title', 'description', 'questions', 'created_at']
+        fields = ['id', 'title', 'description', 'difficulty', 'questions', 'created_at']
 
 class SurveyOptionSerializer(serializers.ModelSerializer):
     class Meta:

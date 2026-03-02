@@ -36,6 +36,25 @@
                     <textarea name="description" class="form-control" rows="3" placeholder="Explain what this quiz covers..."></textarea>
                 </div>
 
+                <div class="mb-4">
+                    <label class="form-label text-dim small text-uppercase fw-bold">Difficulty Level</label>
+                    <select name="difficulty" class="form-select" required style="color: white; background-color: rgba(255, 255, 255, 0.05);">
+                        <option value="easy" style="color: black;">Easy</option>
+                        <option value="medium" style="color: black;">Medium</option>
+                        <option value="hard" style="color: black;">Hard</option>
+                    </select>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label text-dim small text-uppercase fw-bold">Linked Category</label>
+                    <select name="category" class="form-select" required style="color: white; background-color: rgba(255, 255, 255, 0.05);">
+                        <option value="">-- No Category --</option>
+                        {% for cat in categories %}
+                        <option value="{{ cat.id }}" style="color: black;">{{ cat.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
                 <div class="alert alert-info py-3 border-0 rounded-4" style="background: rgba(99, 102, 241, 0.1); color: var(--primary);">
                     <div class="d-flex">
                         <i class="fas fa-info-circle mt-1 me-3"></i>
