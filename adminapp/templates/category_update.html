@@ -21,28 +21,15 @@
                     <input type="text" name="name" class="form-control" value="{{ category.name }}" required>
                 </div>
 
-                <div class="row g-4 mb-4">
-                    <div class="col-md-6">
-                        <label class="form-label text-dim small text-uppercase fw-bold">Category Image</label>
-                        <div class="p-3 rounded-4 border-dashed text-center position-relative mb-2" style="border: 2px dashed var(--glass-border); background: rgba(255,255,255,0.02);">
-                            {% if category.image %}
-                                <img id="image-preview" src="{{ category.image.url }}" class="img-fluid rounded-4 shadow-sm mb-3" style="max-height: 100px;">
-                            {% else %}
-                                <div id="no-image" class="mb-3 text-dim"><i class="fas fa-image fa-2x"></i></div>
-                            {% endif %}
-                            <input type="file" name="image" class="form-control form-control-sm mt-1" accept="image/*">
-                        </div>
-                    </div>
-                    <div class="col-md-6">
-                        <label class="form-label text-dim small text-uppercase fw-bold">Intro Video</label>
-                        <div class="p-3 rounded-4 border-dashed text-center position-relative mb-2" style="border: 2px dashed var(--glass-border); background: rgba(255,255,255,0.02);">
-                            {% if category.video %}
-                                <video id="video-preview" src="{{ category.video.url }}" class="img-fluid rounded-4 shadow-sm mb-3" style="max-height: 100px;" controls></video>
-                            {% else %}
-                                <div id="no-video" class="mb-3 text-dim"><i class="fas fa-video fa-2x"></i></div>
-                            {% endif %}
-                            <input type="file" name="video" class="form-control form-control-sm mt-1" accept="video/*">
-                        </div>
+                <div class="mb-4">
+                    <label class="form-label text-dim small text-uppercase fw-bold">Category Image</label>
+                    <div class="p-3 rounded-4 border-dashed text-center position-relative mb-2" style="border: 2px dashed var(--glass-border); background: rgba(255,255,255,0.02);">
+                        {% if category.image %}
+                            <img id="image-preview" src="{{ category.image.url }}" class="img-fluid rounded-4 shadow-sm mb-3" style="max-height: 100px;">
+                        {% else %}
+                            <div id="no-image" class="mb-3 text-dim"><i class="fas fa-image fa-2x"></i></div>
+                        {% endif %}
+                        <input type="file" name="image" class="form-control form-control-sm mt-1" accept="image/*">
                     </div>
                 </div>
 

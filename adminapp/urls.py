@@ -15,6 +15,7 @@ urlpatterns = [
     path('lessons-list/', views.lesson_list, name='lesson_list'),
     path('delete-lesson/<int:lesson_id>/', views.delete_lesson, name='delete_lesson'),
     path('lesson/edit/<int:lesson_id>/', views.edit_lesson, name='edit_lesson'),
+    path('lesson/capture-landmarks/<int:lesson_id>/', views.capture_lesson_landmarks, name='capture_lesson_landmarks'),
   
     path("add-question/", add_question, name="add_question"),# In your urls.py
     

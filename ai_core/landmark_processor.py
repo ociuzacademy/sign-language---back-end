@@ -23,9 +23,10 @@ class LandmarkProcessor:
             options = vision.HandLandmarkerOptions(
                 base_options=base_options,
                 num_hands=1,
-                min_hand_detection_confidence=0.5,
-                min_hand_presence_confidence=0.5,
-                min_tracking_confidence=0.5
+                # Lowered thresholds for better detection on static/lesson images
+                min_hand_detection_confidence=0.2,
+                min_hand_presence_confidence=0.2,
+                min_tracking_confidence=0.2
             )
             cls._detector = vision.HandLandmarker.create_from_options(options)
         return cls._detector
@@ -33,17 +34,23 @@ class LandmarkProcessor:
     @staticmethod
     def extract_landmarks(image_bytes):
         """
-        Extracts hand landmarks from image bytes using MediaPipe Tasks.
-        Returns: List of landmark dicts or None if no hand detected.
+        Extracts hand landmarks from image bytes.
+        Pads image to square to fix MediaPipe dimension warnings.
         """
         try:
             nparr = np.frombuffer(image_bytes, np.uint8)
             img = cv2.imdecode(nparr, cv2.IMREAD_COLOR)
             if img is None:
                 return None
-                
+            
+            # Pad to square to prevent MediaPipe aspect ratio issues
+            h, w = img.shape[:2]
+            size = max(h, w)
+            pad_img = np.zeros((size, size, 3), dtype=np.uint8)
+            pad_img[(size-h)//2 : (size-h)//2 + h, (size-w)//2 : (size-w)//2 + w] = img
+            
             # Convert to RGB
-            img_rgb = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
+            img_rgb = cv2.cvtColor(pad_img, cv2.COLOR_BGR2RGB)
             mp_image = mp.Image(image_format=mp.ImageFormat.SRGB, data=img_rgb)
             
             detector = LandmarkProcessor.get_detector()
@@ -55,6 +62,8 @@ class LandmarkProcessor:
             landmarks = []
             # Take the first hand detected
             for landmark in detection_result.hand_landmarks[0]:
+                # We need to remap landmarks back to original coordinates if needed, 
+                # but since we normalize later anyway, x/y relative to square is fine.
                 landmarks.append({
                     'x': landmark.x,
                     'y': landmark.y,

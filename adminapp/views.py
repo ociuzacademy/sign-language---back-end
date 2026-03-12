@@ -382,3 +382,24 @@ def edit_level(request, level_id):
 def delete_level(request, level_id):
     return redirect('unified_quiz_list')
 
+def capture_lesson_landmarks(request, lesson_id):
+    lesson = get_object_or_404(Lesson, id=lesson_id)
+    try:
+        image_bytes = None
+        if 'image' in request.FILES:
+            image_bytes = request.FILES['image'].read()
+        elif lesson.image:
+            image_bytes = lesson.image.read()
+            
+        if not image_bytes:
+            return JsonResponse({"status": "failed", "message": "No image available."})
+            
+        landmarks = LandmarkProcessor.extract_landmarks(image_bytes)
+        if not landmarks:
+            return JsonResponse({"status": "failed", "message": "No hand detected in the image."})
+            
+        lesson.landmark_data = landmarks
+        lesson.save()
+        return JsonResponse({"status": "success", "message": "AI Data Captured successfully."})
+    except Exception as e:
+        return JsonResponse({"status": "error", "message": str(e)})

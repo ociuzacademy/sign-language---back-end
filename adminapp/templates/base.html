@@ -14,14 +14,17 @@
     
     <style>
         :root {
-            --primary: #6366f1;
-            --secondary: #a855f7;
-            --accent: #f43f5e;
+            --primary: #818cf8; /* Lightened for better contrast */
+            --secondary: #c084fc; /* Lightened */
+            --accent: #fb7185; /* Lightened */
             --background: #0f172a;
             --surface: rgba(255, 255, 255, 0.05);
             --glass-border: rgba(255, 255, 255, 0.1);
             --text-main: #f8fafc;
             --text-dim: #94a3b8;
+            --success: #4ade80;
+            --danger: #fb7185;
+            --info: #38bdf8;
         }
 
         @keyframes minimalFadeUp {
@@ -142,6 +145,12 @@
             color: white;
         }
 
+        .text-premium {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
         /* Modern Inputs */
         .form-control, .form-select {
             background: rgba(255, 255, 255, 0.05) !important;
@@ -216,6 +225,22 @@
             transform: scale(1.05);
             color: var(--primary);
         }
+
+        /* Global Utility Overrides for Dark Mode Visibility */
+        .text-primary { color: var(--primary) !important; }
+        .text-success { color: var(--success) !important; }
+        .text-danger { color: var(--danger) !important; }
+        .text-info { color: var(--info) !important; }
+        .text-dim { color: var(--text-dim) !important; }
+
+        .border-primary { border-color: var(--primary) !important; }
+        .border-success { border-color: var(--success) !important; }
+        .border-danger { border-color: var(--danger) !important; }
+        .border-info { border-color: var(--info) !important; }
+
+        .bg-success { background-color: var(--success) !important; }
+        .bg-danger { background-color: var(--danger) !important; }
+        .bg-info { background-color: var(--info) !important; }
 
         /* Responsive */
         @media (max-width: 992px) {

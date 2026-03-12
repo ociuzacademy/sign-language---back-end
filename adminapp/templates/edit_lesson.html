@@ -53,65 +53,40 @@
                         </div>
                     </div>
 
+                        <div class="col-md-6">
                         <div class="mb-4">
-                            <label class="form-label text-dim small text-uppercase fw-boldDisplay">Asset Management</label>
-
-                            <ul class="nav nav-tabs border-0 mb-3" id="mediaTab" role="tablist" style="background: rgba(255,255,255,0.02); border-radius: 12px; padding: 5px;">
-                                <li class="nav-item w-50" role="presentation">
-                                    <button class="nav-link {% if lesson.image or not lesson.video %}active{% endif %} w-100 border-0 py-2 small" id="image-tab" data-bs-toggle="tab" data-bs-target="#image-pane" type="button" role="tab" style="border-radius: 8px;">
-                                        <i class="fas fa-image me-1"></i> Image
-                                    </button>
-                                </li>
-                                <li class="nav-item w-50" role="presentation">
-                                    <button class="nav-link {% if lesson.video and not lesson.image %}active{% endif %} w-100 border-0 py-2 small" id="video-tab" data-bs-toggle="tab" data-bs-target="#video-pane" type="button" role="tab" style="border-radius: 8px;">
-                                        <i class="fas fa-video me-1"></i> Video
-                                    </button>
-                                </li>
-                            </ul>
-
-                            <div class="tab-content">
-                                <!-- Image Upload -->
-                                <div class="tab-pane fade {% if lesson.image or not lesson.video %}show active{% endif %}" id="image-pane" role="tabpanel">
-                                    <div class="p-4 rounded-4 border-dashed text-center position-relative mb-3" style="border: 2px dashed var(--glass-border); background: rgba(255,255,255,0.02); min-height: 200px;">
-                                        {% if lesson.image %}
-                                            <img id="image-preview" src="{{ lesson.image.url }}" alt="Preview" class="img-fluid rounded-4 shadow-lg" style="max-height: 180px; object-fit: cover;">
-                                        {% else %}
-                                            <div id="image-placeholder">
-                                                <i class="fas fa-image fa-3x text-dim mb-3"></i>
-                                                <p class="text-dim small">No image uploaded</p>
-                                            </div>
-                                            <img id="image-preview" src="#" alt="Preview" class="img-fluid rounded-4 shadow-lg" style="display: none; max-height: 180px;">
-                                        {% endif %}
-                                        <input type="file" name="image" id="image-input" class="form-control mt-3" accept="image/*" onchange="previewUpdate(event, 'image')">
+                            <label class="form-label text-dim small text-uppercase fw-boldDisplay">Visual Demonstration</label>
+                            
+                            <div class="p-4 rounded-4 border-dashed text-center position-relative mb-3" style="border: 2px dashed var(--glass-border); background: rgba(255,255,255,0.02); min-height: 200px;">
+                                {% if lesson.image %}
+                                    <img id="image-preview" src="{{ lesson.image.url }}" alt="Preview" class="img-fluid rounded-4 shadow-lg" style="max-height: 180px; object-fit: cover;">
+                                {% else %}
+                                    <div id="image-placeholder">
+                                        <i class="fas fa-image fa-3x text-dim mb-3"></i>
+                                        <p class="text-dim small">No image uploaded</p>
                                     </div>
-                                </div>
-                                
-                                <!-- Video Upload -->
-                                <div class="tab-pane fade {% if lesson.video and not lesson.image %}show active{% endif %}" id="video-pane" role="tabpanel">
-                                    <div class="p-4 rounded-4 border-dashed text-center position-relative mb-3" style="border: 2px dashed var(--glass-border); background: rgba(255,255,255,0.02); min-height: 200px;">
-                                        {% if lesson.video %}
-                                            <video id="video-preview" src="{{ lesson.video.url }}" class="img-fluid rounded-4 shadow-lg w-100" style="max-height: 180px;" controls></video>
-                                        {% else %}
-                                            <div id="video-placeholder">
-                                                <i class="fas fa-video fa-3x text-dim mb-3"></i>
-                                                <p class="text-dim small">No video uploaded</p>
-                                            </div>
-                                            <video id="video-preview" class="img-fluid rounded-4 shadow-lg w-100" style="display: none; max-height: 180px;" controls></video>
-                                        {% endif %}
-                                        <input type="file" name="video" id="video-input" class="form-control mt-3" accept="video/*" onchange="previewUpdate(event, 'video')">
-                                    </div>
-                                </div>
+                                    <img id="image-preview" src="#" alt="Preview" class="img-fluid rounded-4 shadow-lg" style="display: none; max-height: 180px;">
+                                {% endif %}
+                                <input type="file" name="image" id="image-input" class="form-control mt-3" accept="image/*" onchange="previewUpdate(event, 'image')">
                             </div>
+                        </div>
+                    </div>
                             <p class="text-dim x-small text-center mt-2">Update the visual demonstration for this sign.</p>
                         </div>
                     </div>
                 </div>
 
-                <div class="mt-4 pt-3 border-top border-secondary">
-                    <button type="submit" class="btn btn-premium w-100 py-3 d-flex align-items-center justify-content-center">
+                <div class="mt-4 pt-3 border-top border-secondary d-flex gap-3">
+                    <button type="submit" class="btn btn-premium flex-grow-1 py-3 d-flex align-items-center justify-content-center">
                         <i class="fas fa-save me-2"></i> Update Lesson
                     </button>
-                    <a href="{% url 'lesson_list' %}" class="btn btn-link w-100 mt-2 text-dim text-decoration-none">
+                    
+                    <button type="button" id="captureAIData" class="btn btn-outline-info py-3 px-4 d-flex align-items-center justify-content-center" style="background: rgba(13,202,240,0.1); border-color: rgba(13,202,240,0.3);">
+                        <i class="fas fa-robot me-2"></i> Capture AI Data
+                    </button>
+                </div>
+                <div class="text-center mt-3">
+                    <a href="{% url 'lesson_list' %}" class="btn btn-link text-dim text-decoration-none">
                         Discard changes
                     </a>
                 </div>
@@ -120,7 +95,73 @@
     </div>
 </div>
 
+<!-- Modal for AI Processing -->
+<div class="modal fade" id="aiModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content glass-card border-0">
+            <div class="modal-body text-center py-5">
+                <div id="aiLoading">
+                    <div class="spinner-border text-primary mb-3" role="status"></div>
+                    <h5 class="text-white">Analyzing Sign Language Data...</h5>
+                    <p class="text-dim mb-0">Our AI is extracting hand landmarks from your image.</p>
+                </div>
+                <div id="aiSuccess" class="d-none">
+                    <i class="fas fa-check-circle text-success fa-4x mb-3"></i>
+                    <h5 class="text-white">AI Data Captured!</h5>
+                    <p class="text-dim">This lesson can now be detected by the AI scanner.</p>
+                    <button type="button" class="btn btn-premium px-5" data-bs-dismiss="modal">Excellent</button>
+                </div>
+                <div id="aiError" class="d-none">
+                    <i class="fas fa-exclamation-triangle text-danger fa-4x mb-3"></i>
+                    <h5 class="text-white">Hand Not Detected</h5>
+                    <p class="text-dim" id="aiErrorText">Please ensure the hand is clearly visible in the image.</p>
+                    <button type="button" class="btn btn-outline-light px-5" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
 <script>
+    document.getElementById('captureAIData').onclick = async () => {
+        const aiModal = new bootstrap.Modal(document.getElementById('aiModal'));
+        document.getElementById('aiLoading').classList.remove('d-none');
+        document.getElementById('aiSuccess').classList.add('d-none');
+        document.getElementById('aiError').classList.add('d-none');
+        aiModal.show();
+
+        const formData = new FormData();
+        const imageInput = document.getElementById('image-input');
+        
+        // If user selected a new file, use it. Otherwise, our backend will use the existing image.
+        if (imageInput.files.length > 0) {
+            formData.append('image', imageInput.files[0]);
+        }
+        
+        try {
+            const response = await fetch('{% url "capture_lesson_landmarks" lesson.id %}', {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-CSRFToken': '{{ csrf_token }}'
+                }
+            });
+            const data = await response.json();
+            
+            document.getElementById('aiLoading').classList.add('d-none');
+            if (data.status === 'success') {
+                document.getElementById('aiSuccess').classList.remove('d-none');
+            } else {
+                document.getElementById('aiErrorText').textContent = data.message;
+                document.getElementById('aiError').classList.remove('d-none');
+            }
+        } catch (err) {
+            document.getElementById('aiLoading').classList.add('d-none');
+            document.getElementById('aiErrorText').textContent = 'Connection Error: ' + err.message;
+            document.getElementById('aiError').classList.remove('d-none');
+        }
+    };
+
     function previewUpdate(event, type) {
         const input = event.target;
         const preview = document.getElementById(`${type}-preview`);
